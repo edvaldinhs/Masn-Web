@@ -1,0 +1,48 @@
+:root {
+  /* Cores com contraste >= 4.5:1 sobre os fundos claros correspondentes. */
+  --color-brand: #0b3d5c;
+  --color-brand-dark: #082d43;
+  --color-ink: #16212b;
+  --color-muted: #475569;
+  --color-surface: #ffffff;
+  --color-canvas: #f3f7fa;
+  --color-border: #cbd5e1;
+  --color-focus: #9a3412;
+  --color-error: #9b1c1c;
+  --color-success: #12633b;
+
+  --status-possui: #146c43;
+  --status-possui-bg: #e8f7ee;
+  --status-possui-text: #0e5233;
+  --status-nao-possui: #a52020;
+  --status-nao-possui-bg: #fdecec;
+  --status-nao-possui-text: #861717;
+  --status-nao-confirmado: #475569;
+  --status-nao-confirmado-bg: #eef2f7;
+  --status-nao-confirmado-text: #334155;
+  --status-incerto: #8a5400;
+  --status-incerto-bg: #fff4d6;
+  --status-incerto-text: #6f4300;
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --header-height: 60px;
+  --bottom-nav-height: 68px;
+
+  --radius: 12px;
+  --shadow-panel: 0 -8px 30px rgb(15 40 60 / 18%);
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-height: 64px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: #475569;
+    --color-muted: #1e293b;
+  }
+}
