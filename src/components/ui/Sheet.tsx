@@ -1,9 +1,11 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { IconClose } from './Icons';
 
 interface SheetProps {
   title: string;
   onClose: () => void;
+  closeLabel?: string;
   children: ReactNode;
 }
 
@@ -14,7 +16,7 @@ const FOCUSABLE =
  * Bottom sheet (<640px) / painel lateral (>=1024px).
  * No mobile é um diálogo com armadilha de foco e fechamento por Escape.
  */
-export function Sheet({ title, onClose, children }: SheetProps) {
+export function Sheet({ title, onClose, closeLabel = 'Fechar detalhes do local', children }: SheetProps) {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const containerRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -66,9 +68,9 @@ export function Sheet({ title, onClose, children }: SheetProps) {
           type="button"
           className="close-button"
           onClick={onClose}
-          aria-label="Fechar detalhes do local"
+          aria-label={closeLabel}
         >
-          <span aria-hidden="true">✕</span>
+          <IconClose width={20} height={20} />
         </button>
       </div>
       <div className="detail-panel-body">{children}</div>

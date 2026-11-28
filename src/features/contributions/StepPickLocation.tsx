@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../components/ui/Button';
+import { IconLocate } from '../../components/ui/Icons';
 import { ErrorMessage, Skeleton } from '../../components/ui/Feedback';
 import { TextField } from '../../components/ui/Field';
 import { useDebounce } from '../../hooks/useDebounce';
@@ -207,8 +208,15 @@ export function StepPickLocation() {
           {...register('lng', { valueAsNumber: true })}
         />
       </div>
-      <Button variant="secondary" onClick={() => geo.request()} disabled={geo.status === 'loading'}>
-        {geo.status === 'loading' ? 'Localizando…' : 'Usar minha localização'}
+      <Button
+        variant="secondary"
+        className="px-0"
+        onClick={() => geo.request()}
+        disabled={geo.status === 'loading'}
+        aria-label="Usar minha localização"
+        title="Usar minha localização"
+      >
+        <IconLocate width={22} height={22} />
       </Button>
       {geo.status === 'success' && geo.coords && (
         <p className="mt-2 text-sm" role="status">

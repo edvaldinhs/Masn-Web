@@ -3,6 +3,7 @@ import L from 'leaflet';
 import type { MarkerCluster } from 'leaflet';
 import { MapContainer, TileLayer, useMap } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
+import { IconList, IconLocate } from '../../components/ui/Icons';
 import { useGeolocation } from '../../hooks/useGeolocation';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { TILE_URL } from '../../lib/env';
@@ -18,6 +19,9 @@ interface MapViewProps {
   onBoundsChange: (bbox: Bbox) => void;
   onPickPoint: (point: LatLng) => void;
   onSelectPlace: (id: string) => void;
+  onToggleList: () => void;
+  listOpen: boolean;
+  listCount: number;
   focusPoint?: LatLng | null;
 }
 
@@ -40,6 +44,9 @@ export function MapView({
   onBoundsChange,
   onPickPoint,
   onSelectPlace,
+  onToggleList,
+  listOpen,
+  listCount,
   focusPoint,
 }: MapViewProps) {
   const mapRef = useRef<L.Map | null>(null);
@@ -109,8 +116,30 @@ export function MapView({
             Atualizando…
           </span>
         )}
-        <button type="button" className="map-tool-button" onClick={handleLocate} disabled={geo.status === 'loading'}>
-          <span aria-hidden="true">◎</span> Usar minha localização
+        <button
+          type="button"
+          className={`map-tool-button map-tool-icon ${listOpen ? 'map-tool-active' : ''}`}
+          onClick={onToggleList}
+          aria-label="Ver locais próximos"
+          aria-expanded={listOpen}
+          title="Ver locais próximos"
+        >
+          <IconList width={22} height={22} />
+          {listCount > 0 && (
+            <span className="map-tool-count" aria-hidden="true">
+              {listCount}
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          className="map-tool-button map-tool-icon"
+          onClick={handleLocate}
+          disabled={geo.status === 'loading'}
+          aria-label="Usar minha localização"
+          title="Usar minha localização"
+        >
+          <IconLocate width={22} height={22} />
         </button>
         {mapNotice && (
           <div className={geo.status === 'denied' || geo.status === 'unavailable' ? 'error-message' : 'success-message'}>

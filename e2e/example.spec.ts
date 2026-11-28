@@ -64,15 +64,16 @@ test('mapa e página sobre funcionam em qualquer viewport', async ({ page }) => 
   await page.goto('/');
 
   await expect(page.getByRole('link', { name: /Pular para o conteúdo principal/ })).toBeAttached();
-  await expect(page.getByRole('heading', { name: 'Como ler o mapa' })).toBeVisible();
+  const legend = page.getByRole('region', { name: 'Legenda do mapa' });
+  await expect(legend).toBeVisible();
   for (const status of ['Possui', 'Não possui', 'Não confirmado', 'Incerto']) {
-    await expect(page.getByText(status, { exact: true }).first()).toBeVisible();
+    await expect(legend.getByRole('listitem', { name: status })).toBeVisible();
   }
   await expect(page.getByRole('combobox', { name: 'Filtrar por categoria' })).toBeVisible();
 
   await clickVisibleLink(page, 'Sobre');
   await expect(page.getByRole('heading', { name: 'Sobre o Masn' })).toBeVisible();
-  await expect(page.getByText(/Não pedimos e-mail/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Os 10 critérios' })).toBeVisible();
 });
 
 test('o login demo aparece quando VITE_DEV_AUTH=true', async ({ page }) => {
@@ -86,9 +87,9 @@ test('o login demo aparece quando VITE_DEV_AUTH=true', async ({ page }) => {
 test('mapa → detalhe → contribuir (novo e existente) → confirmação', async ({ page }) => {
   await page.goto('/');
 
-  // No mobile a lista textual entra via <details>; no desktop já é sidebar.
-  const summary = page.getByText('Ver lista de locais');
-  if (await summary.count()) await summary.click();
+  // A lista de locais próximos só aparece ao tocar no ícone de lista.
+  await page.getByRole('button', { name: 'Ver locais próximos' }).click();
+  await expect(page.getByRole('heading', { name: 'Locais próximos' })).toBeVisible();
   await page.getByRole('button', { name: /Hospital Municipal/ }).click();
   await expect(page.getByRole('heading', { name: 'Hospital Municipal' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Relatório de acessibilidade' })).toBeVisible();

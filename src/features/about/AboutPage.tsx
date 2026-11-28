@@ -15,34 +15,6 @@ export function AboutPage() {
         </div>
       </header>
 
-      <section className="about-section" aria-labelledby="method-title">
-        <h2 id="method-title">Como funciona a metodologia</h2>
-        <p>
-          Cada local é avaliado por 10 critérios. As informações vêm de contribuições da comunidade
-          e passam por revisão antes de aparecerem no mapa. O resumo usa quatro situações:
-        </p>
-        <ul className="mt-3 space-y-2">
-          <li>
-            <strong>Acessível:</strong> pelo menos um critério “Possui” e nenhum “Não possui”.
-          </li>
-          <li>
-            <strong>Parcialmente acessível:</strong> há recursos disponíveis e também ausências.
-          </li>
-          <li>
-            <strong>Sem informações:</strong> nenhum critério foi confirmado.
-          </li>
-          <li>
-            <strong>Informações divergentes:</strong> “possui” e “não possui” estão muito
-            próximos; o mapa exibe o estado <em>incerto</em> para pedir uma nova conferência.
-          </li>
-        </ul>
-        <p className="mt-3">
-          O <strong>índice de confiança</strong> aumenta com contribuidores diferentes e diminui
-          quando os dados ficam com mais de 180 dias. Ele é mostrado em porcentagem junto com a data
-          da última atualização.
-        </p>
-      </section>
-
       <section className="about-section" aria-labelledby="status-title">
         <h2 id="status-title">O que significam os status</h2>
         <p>
@@ -69,31 +41,6 @@ export function AboutPage() {
           ))}
         </ol>
         <p className="field-hint mt-2">A lista completa e as descrições vêm de GET /criteria.</p>
-      </section>
-
-      <section className="about-section" aria-labelledby="contribute-title">
-        <h2 id="contribute-title">Como contribuir</h2>
-        <ol className="mt-3 list-inside list-decimal space-y-1">
-          <li>Entre com o Google ou, em desenvolvimento, com o botão “Entrar como demo”.</li>
-          <li>Escolha o ponto no mapa (ou use “Contribuir neste ponto”).</li>
-          <li>Preencha nome, categoria, endereço e canais de contato escrito.</li>
-          <li>Marque o status de cada critério; foto-evidência é opcional.</li>
-          <li>Revise e envie. Você verá uma confirmação por texto, sem sons.</li>
-        </ol>
-      </section>
-
-      <section className="about-section" aria-labelledby="privacy-title">
-        <h2 id="privacy-title">Privacidade</h2>
-        <p>
-          Não pedimos e-mail e não armazenamos endereço de e-mail no banco. A sessão fica em cookies
-          HttpOnly; o front nunca guarda tokens de acesso. Nome e contribuições são usados apenas
-          para identificar a revisão. Você pode excluir sua conta em “Minha conta”. Fotos
-          enviadas têm o EXIF removido na API antes de ficarem públicas.
-        </p>
-        <p className="mt-2">
-          O mapa usa tiles do OpenStreetMap. A localização do dispositivo só é solicitada quando
-          você toca no botão “Usar minha localização”.
-        </p>
       </section>
     </article>
   );

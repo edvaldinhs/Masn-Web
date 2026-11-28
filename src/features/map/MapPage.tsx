@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
+import { Sheet } from '../../components/ui/Sheet';
 import { ErrorMessage } from '../../components/ui/Feedback';
 import { useDebounce } from '../../hooks/useDebounce';
-import { useMediaQuery } from '../../hooks/useMediaQuery';
 import {
   clampBboxToNatal,
   findNearbyPlace,
@@ -30,7 +30,7 @@ interface PlacesListProps {
   onFetchNextPage: () => void;
 }
 
-/** Lista compartilhada pela sidebar desktop e pelo <details> mobile (nunca renderizados juntos). */
+/** Lista renderizada dentro do mesmo painel usado pelos detalhes de um local. */
 function PlacesList({
   places,
   isPending,
@@ -42,10 +42,10 @@ function PlacesList({
   onFetchNextPage,
 }: PlacesListProps) {
   return (
-    <>
-      <h2 className="text-lg font-bold text-brand">Locais nesta área</h2>
+    <div className="places-sheet">
       <p className="field-hint" role="status">
-        {places.length} local{places.length === 1 ? '' : 'is'}
+        {places.length} local{places.length === 1 ? '' : 'is'} próximo
+        {places.length === 1 ? '' : 's'}
       </p>
       {isPending && <p className="text-muted">Carregando…</p>}
       {isError && (
@@ -71,7 +71,7 @@ function PlacesList({
           {isFetchingNextPage ? 'Carregando mais…' : 'Carregar mais'}
         </button>
       )}
-    </>
+    </div>
   );
 }
 
@@ -84,11 +84,11 @@ export function MapPage() {
   const mapClick = useUiStore((state) => state.mapClick);
   const setMapClick = useUiStore((state) => state.setMapClick);
   const announce = useUiStore((state) => state.announce);
-  const isDesktop = useMediaQuery('(min-width: 1024px)');
 
-  // Começa pelo bbox de Natal: a lista/marcadores aparecem mesmo se o evento de
-  // limites do Leaflet demorar (ou não disparar) no primeiro render.
+  // Começa pelo bbox de Natal: os marcadores aparecem mesmo se o Leaflet demorar
+  // a emitir o primeiro evento de limites.
   const [bbox, setBbox] = useState<Bbox | null>(NATAL_BBOX);
+  const [listOpen, setListOpen] = useState(false);
   const debouncedBbox = useDebounce(bbox, 300);
   const { data, isPending, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
     usePlacesByBounds(debouncedBbox, category, status, q);
@@ -104,11 +104,24 @@ export function MapPage() {
   }, [data, places.length, announce]);
 
   const selectPlace = (placeId: string) => {
+    setListOpen(false);
     setMapClick(null);
     navigate(`/local/${placeId}`);
   };
 
+  const toggleList = () => {
+    if (listOpen) {
+      setListOpen(false);
+      return;
+    }
+    setMapClick(null);
+    if (selectedId) navigate('/');
+    setListOpen(true);
+    announce(`Lista com ${places.length} local${places.length === 1 ? '' : 'is'} próximo(s).`);
+  };
+
   const handlePickPoint = (point: LatLng) => {
+    setListOpen(false);
     const nearby = findNearbyPlace(point, places);
     if (nearby) {
       selectPlace(nearby.id);
@@ -138,19 +151,6 @@ export function MapPage() {
   return (
     <div className="map-page">
       <div className="map-layout">
-        {isDesktop ? (
-          <aside className="map-sidebar" aria-label="Lista de locais nesta área">
-            <PlacesList {...listProps} />
-          </aside>
-        ) : (
-          <details className="mobile-place-list" aria-label="Lista de locais nesta área">
-            <summary>Ver lista de locais</summary>
-            <div className="mt-1">
-              <PlacesList {...listProps} />
-            </div>
-          </details>
-        )}
-
         <div className="map-area">
           <MapView
             places={places}
@@ -158,6 +158,9 @@ export function MapPage() {
             onBoundsChange={handleBoundsChange}
             onPickPoint={handlePickPoint}
             onSelectPlace={selectPlace}
+            onToggleList={toggleList}
+            listOpen={listOpen}
+            listCount={places.length}
             focusPoint={focusPoint}
           />
           <div className="map-overlay">
@@ -166,9 +169,19 @@ export function MapPage() {
         </div>
       </div>
 
-      {selectedId && <PlaceDetails id={selectedId} onClose={() => navigate('/')} />}
+      {listOpen && (
+        <Sheet
+          title="Locais próximos"
+          closeLabel="Fechar lista de locais"
+          onClose={() => setListOpen(false)}
+        >
+          <PlacesList {...listProps} />
+        </Sheet>
+      )}
 
-      {!selectedId && mapClick && (
+      {selectedId && !listOpen && <PlaceDetails id={selectedId} onClose={() => navigate('/')} />}
+
+      {!selectedId && !listOpen && mapClick && (
         <section className="detail-panel" aria-label="Ponto selecionado no mapa">
           <div className="detail-panel-header">
             <h2 className="text-lg font-bold">Ponto selecionado</h2>

@@ -60,13 +60,28 @@ export function StepBasicInfo() {
       </fieldset>
 
       <fieldset className="mt-4">
-        <legend className="field-label">Horários (opcional)</legend>
-        <div className="grid gap-2">
+        <legend className="field-label">Horários de abertura e fechamento (opcional)</legend>
+        <div className="hours-grid">
+          <div className="hours-head" aria-hidden="true">
+            <span>Dia</span>
+            <span>Abertura</span>
+            <span>Fechamento</span>
+          </div>
           {Array.from({ length: 7 }, (_, day) => (
-            <div key={day} className="coordinate-row items-end">
-              <p className="font-semibold">{weekdayLabel(day)}</p>
-              <TextField label={`Abertura — ${weekdayLabel(day)}`} type="time" {...register(`openingHours.${day}.open`)} />
-              <TextField label={`Fechamento — ${weekdayLabel(day)}`} type="time" {...register(`openingHours.${day}.close`)} />
+            <div key={day} className="hours-row">
+              <span className="hours-day">{weekdayLabel(day)}</span>
+              <input
+                type="time"
+                className="input"
+                aria-label={`Abertura — ${weekdayLabel(day)}`}
+                {...register(`openingHours.${day}.open`)}
+              />
+              <input
+                type="time"
+                className="input"
+                aria-label={`Fechamento — ${weekdayLabel(day)}`}
+                {...register(`openingHours.${day}.close`)}
+              />
             </div>
           ))}
         </div>

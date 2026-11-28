@@ -35,28 +35,29 @@ function useDesktopViewport() {
 describe('mapa principal', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('monta o container do mapa', async () => {
+  it('monta o container do mapa com os controles por ícone', async () => {
     renderMap();
-    expect(await screen.findByRole('heading', { name: 'Como ler o mapa' })).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Ver locais próximos' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Usar minha localização' }),
+    ).toBeInTheDocument();
     expect(document.querySelector('.leaflet-container')).not.toBeNull();
   });
 
-  it('oferece lista textual dos locais no mobile', async () => {
+  it('abre a lista de locais somente ao tocar no ícone', async () => {
     const user = userEvent.setup();
     renderMap();
 
-    expect(await screen.findByRole('heading', { name: 'Como ler o mapa' })).toBeInTheDocument();
-    const summary = screen.getByText('Ver lista de locais');
-    expect(summary.closest('details')).not.toHaveAttribute('open');
-    await user.click(summary);
+    expect(screen.queryByRole('button', { name: /Hospital Municipal/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ver locais próximos' }));
 
+    const panel = await screen.findByRole('dialog', { name: 'Locais próximos' });
     expect(await screen.findByRole('button', { name: /Hospital Municipal/ })).toBeInTheDocument();
-    expect(
-      screen.queryByRole('complementary', { name: 'Lista de locais nesta área' }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Fechar lista de locais' })).toBeInTheDocument();
+    expect(panel).toHaveClass('detail-panel');
   });
 
-  it('carrega mais páginas na sidebar desktop', async () => {
+  it('carrega mais páginas no painel de lista', async () => {
     const user = userEvent.setup();
     useDesktopViewport();
     const requestedPages: number[] = [];
@@ -75,6 +76,8 @@ describe('mapa principal', () => {
     // O Leaflet emite um bbox na montagem; esperamos o debounce trocar a query
     // antes de clicar, senão a mudança de chave cancela a busca da página 2.
     await waitFor(() => expect(requestedPages).toHaveLength(2));
+    await user.click(screen.getByRole('button', { name: 'Ver locais próximos' }));
+
     const loadMore = await screen.findByRole('button', { name: 'Carregar mais' });
     await user.click(loadMore);
     expect(await screen.findByRole('button', { name: /Prefeitura Municipal/ })).toBeInTheDocument();
