@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { api } from '../src/lib/apiClient';
-import { demoUser, places } from '../src/test/fixtures';
+import { api, uploadEvidence } from '../src/lib/apiClient';
+import { demoUser, places, presignLocal } from '../src/test/fixtures';
 import { requestLog } from '../src/test/handlers';
 import { server } from '../src/test/server';
 
@@ -46,5 +46,39 @@ describe('apiClient', () => {
     expect(request).toBeDefined();
     expect(request?.headers.get('x-csrf-token')).toBe('test-csrf-token');
     expect(request?.headers.get('accept')).toBe('application/json');
+  });
+
+  it('envia X-Upload-Token somente no upload local', async () => {
+    let headers = new Headers();
+    let credentials = '';
+    server.use(
+      http.put('*/api/v1/uploads/local/:key', ({ request }) => {
+        headers = new Headers(request.headers);
+        credentials = request.credentials;
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.put('*/api/v1/uploads/r2/:key', ({ request }) => {
+        headers = new Headers(request.headers);
+        credentials = request.credentials;
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const file = new File(['imagem'], 'evidencia.jpg', { type: 'image/jpeg' });
+
+    const localKey = await uploadEvidence(presignLocal, file);
+    expect(localKey).toBe(presignLocal.key);
+    expect(headers.get('x-upload-token')).toBe(presignLocal.uploadToken);
+    expect(credentials).toBe('omit');
+
+    await uploadEvidence(
+      {
+        ...presignLocal,
+        uploadUrl: 'http://localhost:3001/api/v1/uploads/r2/evidencia.jpg',
+        mode: 'r2',
+      },
+      file,
+    );
+    expect(headers.has('x-upload-token')).toBe(false);
+    expect(credentials).toBe('omit');
   });
 });

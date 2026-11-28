@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -6,6 +7,18 @@ import { VitePWA } from 'vite-plugin-pwa';
 const isTest = Boolean(process.env.VITEST);
 
 export default defineConfig({
+  // O módulo virtual do vite-plugin-pwa não existe no jsdom; o stub mantém os testes isolados.
+  ...(isTest
+    ? {
+        resolve: {
+          alias: {
+            'virtual:pwa-register/react': fileURLToPath(
+              new URL('./src/test/pwaRegisterStub.ts', import.meta.url),
+            ),
+          },
+        },
+      }
+    : {}),
   plugins: [
     react(),
     tailwindcss(),
@@ -13,7 +26,7 @@ export default defineConfig({
       ? []
       : [
           VitePWA({
-            registerType: 'autoUpdate',
+            registerType: 'prompt',
             includeAssets: ['favicon.svg', 'icons/*.png', 'icons/*.svg'],
             manifest: {
               name: 'Masn — Mapa de Acessibilidade para Surdos',
@@ -44,9 +57,12 @@ export default defineConfig({
               ],
             },
             workbox: {
-              // Em Termux/Node 24 o minificador terser do Workbox encerra cedo;
-              // o SW gerado continua funcional sem minificação.
+              // Tentativa de build minificado falha neste Termux/Node 24: o terser do
+              // Workbox encerra cedo ("Unexpected early exit ... renderChunk").
+              // Em runners Linux normais, remova esta linha para gerar o SW minificado.
               mode: 'development',
+              // O worker do MSW existe apenas para testes e não deve entrar no precache.
+              globIgnores: ['mockServiceWorker.js'],
               globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
               navigateFallback: '/index.html',
               cleanupOutdatedCaches: true,

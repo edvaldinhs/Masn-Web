@@ -322,6 +322,9 @@ export interface PresignData {
   headers: Record<string, string>;
   expiresIn: number;
   publicUrl: string;
+  /** Token exigido pelo PUT local; no modo r2 a URL assinada já basta. */
+  uploadToken: string;
+  mode: 'local' | 'r2';
 }
 
 export interface HealthResponse {

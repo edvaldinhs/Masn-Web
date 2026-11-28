@@ -2,6 +2,7 @@
 import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../../lib/apiClient';
 import { DEV_AUTH_SECRET } from '../../lib/env';
+import { captureError } from '../../lib/telemetry';
 import { useUiStore } from '../../store/ui';
 import type { User } from '../../types/api';
 
@@ -21,6 +22,21 @@ export const AuthContext = createContext<AuthContextValue | null>(null);
 
 interface SessionResponse {
   data: { user: User };
+}
+
+const CONSENT_VERSION = '2026-11-28';
+
+/** Consentimento é auxiliar: falha não invalida a sessão recém-criada. */
+async function recordConsent(): Promise<void> {
+  try {
+    await api.patch(
+      '/me/consent',
+      { version: CONSENT_VERSION, accepted: true },
+      { skipTelemetry: true },
+    );
+  } catch (error) {
+    captureError(error, { source: 'consent', path: '/me/consent', version: CONSENT_VERSION });
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -49,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(response.data.user);
       setStatus('authenticated');
       announce('Sessão iniciada com o Google.');
+      await recordConsent();
       return response.data.user;
     },
     [announce],
@@ -64,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setUser(response.data.user);
       setStatus('authenticated');
       announce('Sessão iniciada no modo demo.');
+      await recordConsent();
       return response.data.user;
     },
     [announce],

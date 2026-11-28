@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { captureError } from '../lib/telemetry';
 
 interface Props {
   children: ReactNode;
@@ -15,7 +16,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('Erro na interface Masn:', error, info.componentStack);
+    captureError(error, { source: 'error-boundary', componentStack: info.componentStack });
   }
 
   render() {

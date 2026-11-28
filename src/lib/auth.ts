@@ -13,6 +13,13 @@ interface GoogleIdConfiguration {
   ux_mode?: 'popup' | 'redirect';
 }
 
+interface GooglePromptNotification {
+  isNotDisplayed: () => boolean;
+  isSkippedMoment: () => boolean;
+  getNotDisplayedReason?: () => string;
+  getSkippedReason?: () => string;
+}
+
 interface GoogleAccounts {
   id: {
     initialize: (config: GoogleIdConfiguration) => void;
@@ -26,7 +33,7 @@ interface GoogleAccounts {
         text?: 'signin_with' | 'signup_with' | 'continue_with';
       },
     ) => void;
-    prompt?: () => void;
+    prompt?: (callback?: (notification: GooglePromptNotification) => void) => void;
   };
 }
 
@@ -77,14 +84,24 @@ export function loadGoogleIdentityServices(): Promise<boolean> {
 export async function setupGoogleButton(
   container: HTMLElement,
   onCredential: (idToken: string) => void,
+  onError?: (message: string) => void,
 ): Promise<boolean> {
-  if (!GOOGLE_CLIENT_ID) return false;
+  if (!GOOGLE_CLIENT_ID) {
+    onError?.('Login com Google não configurado. Defina VITE_GOOGLE_CLIENT_ID e recompile.');
+    return false;
+  }
   const ready = await loadGoogleIdentityServices();
-  if (!ready || !window.google?.accounts?.id) return false;
+  if (!ready || !window.google?.accounts?.id) {
+    onError?.(
+      'Não foi possível carregar o login com o Google. Verifique sua conexão e tente novamente.',
+    );
+    return false;
+  }
   window.google.accounts.id.initialize({
     client_id: GOOGLE_CLIENT_ID,
     callback: (response) => onCredential(response.credential),
     locale: 'pt-BR',
+    ux_mode: 'popup',
   });
   window.google.accounts.id.renderButton(container, {
     theme: 'outline',
@@ -94,6 +111,32 @@ export async function setupGoogleButton(
     text: 'continue_with',
   });
   return true;
+}
+
+/** Tenta novamente o fluxo popup e avisa quando o navegador bloqueia o consentimento. */
+export function promptGoogleLogin(onIssue: (message: string) => void): void {
+  const id = window.google?.accounts?.id;
+  if (!id?.prompt) {
+    onIssue('O login com o Google não está pronto. Tente recarregar a página.');
+    return;
+  }
+  id.prompt((notification) => {
+    const reason = notification.isNotDisplayed()
+      ? notification.getNotDisplayedReason?.()
+      : notification.isSkippedMoment()
+        ? notification.getSkippedReason?.()
+        : undefined;
+    if (
+      reason &&
+      ['popup_blocked_by_browser', 'consent_required', 'invalid_client', 'missing_client_id', 'network_error'].includes(
+        reason,
+      )
+    ) {
+      onIssue(
+        'O Google não abriu a janela de consentimento. Libere pop-ups para este site e tente novamente.',
+      );
+    }
+  });
 }
 
 export function googleConfigured(): boolean {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ErrorMessage } from '../../components/ui/Feedback';
 import { useDebounce } from '../../hooks/useDebounce';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
 import {
   clampBboxToNatal,
   findNearbyPlace,
@@ -11,11 +12,68 @@ import {
   type LatLng,
 } from '../../lib/geo';
 import { useUiStore } from '../../store/ui';
+import type { Place } from '../../types/api';
 import { FilterBar } from '../places/FilterBar';
 import { PlaceCard } from '../places/PlaceCard';
 import { PlaceDetails } from '../places/PlaceDetails';
 import { usePlacesByBounds } from '../places/usePlaces';
 import { MapView } from './MapView';
+
+interface PlacesListProps {
+  places: Place[];
+  isPending: boolean;
+  isError: boolean;
+  onRetry: () => void;
+  onSelect: (placeId: string) => void;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  onFetchNextPage: () => void;
+}
+
+/** Lista compartilhada pela sidebar desktop e pelo <details> mobile (nunca renderizados juntos). */
+function PlacesList({
+  places,
+  isPending,
+  isError,
+  onRetry,
+  onSelect,
+  hasNextPage,
+  isFetchingNextPage,
+  onFetchNextPage,
+}: PlacesListProps) {
+  return (
+    <>
+      <h2 className="text-lg font-bold text-brand">Locais nesta área</h2>
+      <p className="field-hint" role="status">
+        {places.length} local{places.length === 1 ? '' : 'is'}
+      </p>
+      {isPending && <p className="text-muted">Carregando…</p>}
+      {isError && (
+        <ErrorMessage>
+          Falha ao carregar locais.{' '}
+          <button type="button" className="underline font-bold" onClick={onRetry}>
+            Tentar novamente
+          </button>
+        </ErrorMessage>
+      )}
+      <div className="mt-2">
+        {places.map((place) => (
+          <PlaceCard key={place.id} place={place} onSelect={onSelect} />
+        ))}
+      </div>
+      {hasNextPage && (
+        <button
+          type="button"
+          className="btn btn-secondary mt-3 min-h-11 rounded-lg px-4"
+          onClick={onFetchNextPage}
+          disabled={isFetchingNextPage}
+        >
+          {isFetchingNextPage ? 'Carregando mais…' : 'Carregar mais'}
+        </button>
+      )}
+    </>
+  );
+}
 
 export function MapPage() {
   const { id: selectedId } = useParams<{ id: string }>();
@@ -26,15 +84,20 @@ export function MapPage() {
   const mapClick = useUiStore((state) => state.mapClick);
   const setMapClick = useUiStore((state) => state.setMapClick);
   const announce = useUiStore((state) => state.announce);
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   // Começa pelo bbox de Natal: a lista/marcadores aparecem mesmo se o evento de
   // limites do Leaflet demorar (ou não disparar) no primeiro render.
   const [bbox, setBbox] = useState<Bbox | null>(NATAL_BBOX);
   const debouncedBbox = useDebounce(bbox, 300);
-  const { data, isPending, isError, refetch } = usePlacesByBounds(debouncedBbox, category, status, q);
+  const { data, isPending, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } =
+    usePlacesByBounds(debouncedBbox, category, status, q);
   const places = data?.data ?? [];
 
   const handleBoundsChange = useCallback((next: Bbox) => setBbox(clampBboxToNatal(next)), []);
+  const handleFetchNextPage = useCallback(() => {
+    void fetchNextPage();
+  }, [fetchNextPage]);
 
   useEffect(() => {
     if (data) announce(`${places.length} local${places.length === 1 ? '' : 'is'} encontrado(s) nesta área.`);
@@ -61,29 +124,32 @@ export function MapPage() {
       return place ? placeLatLng(place) : null;
     })() : null);
 
+  const listProps: PlacesListProps = {
+    places,
+    isPending,
+    isError,
+    onRetry: () => void refetch(),
+    onSelect: selectPlace,
+    hasNextPage: Boolean(hasNextPage),
+    isFetchingNextPage,
+    onFetchNextPage: handleFetchNextPage,
+  };
+
   return (
     <div className="map-page">
       <div className="map-layout">
-        <aside className="map-sidebar" aria-label="Lista de locais nesta área">
-          <h2 className="text-lg font-bold text-brand">Locais nesta área</h2>
-          <p className="field-hint" role="status">
-            {places.length} local{places.length === 1 ? '' : 'is'}
-          </p>
-          {isPending && <p className="text-muted">Carregando…</p>}
-          {isError && (
-            <ErrorMessage>
-              Falha ao carregar locais.{' '}
-              <button type="button" className="underline font-bold" onClick={() => void refetch()}>
-                Tentar novamente
-              </button>
-            </ErrorMessage>
-          )}
-          <div className="mt-2">
-            {places.map((place) => (
-              <PlaceCard key={place.id} place={place} onSelect={selectPlace} />
-            ))}
-          </div>
-        </aside>
+        {isDesktop ? (
+          <aside className="map-sidebar" aria-label="Lista de locais nesta área">
+            <PlacesList {...listProps} />
+          </aside>
+        ) : (
+          <details className="mobile-place-list" aria-label="Lista de locais nesta área">
+            <summary>Ver lista de locais</summary>
+            <div className="mt-1">
+              <PlacesList {...listProps} />
+            </div>
+          </details>
+        )}
 
         <div className="map-area">
           <MapView

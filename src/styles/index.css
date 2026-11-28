@@ -86,6 +86,12 @@ body {
 .app-main {
   min-height: calc(100dvh - var(--header-height));
 }
+.update-banner {
+  padding: 10px 16px;
+  background: #fff8e1;
+  border-bottom: 2px solid #a86b00;
+  color: #5c3a00;
+}
 
 /* ---------- Mapa ---------- */
 .map-page {
@@ -117,6 +123,25 @@ body {
 }
 .map-sidebar {
   display: none;
+}
+.mobile-place-list {
+  display: none;
+  padding: 10px 12px;
+  background: #ffffff;
+  border-bottom: 2px solid var(--color-border);
+  max-height: 55dvh;
+  overflow-y: auto;
+}
+.mobile-place-list > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--color-brand);
+  cursor: pointer;
+}
+.mobile-place-list .place-list-item {
+  margin-bottom: 8px;
 }
 .map-overlay {
   position: absolute;
@@ -801,6 +826,13 @@ body {
   .detail-panel {
     bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
     max-height: calc(76dvh - var(--bottom-nav-height));
+  }
+}
+
+/* Alternativa textual do mapa: disponível somente abaixo de 1024px. */
+@media (max-width: 1023px) {
+  .mobile-place-list {
+    display: block;
   }
 }
 

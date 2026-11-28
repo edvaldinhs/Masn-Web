@@ -51,4 +51,29 @@ describe('filtro por categoria', () => {
       ),
     ).toBe(true);
   });
+
+  it('aplica a busca textual com debounce e avisa enquanto não foi aplicada', async () => {
+    const user = userEvent.setup();
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <FilterHarness />
+      </QueryClientProvider>,
+    );
+
+    const input = screen.getByLabelText('Buscar locais por nome');
+    expect(await screen.findByText('Hospital Municipal')).toBeInTheDocument();
+    await user.type(input, 'Escola');
+
+    expect(input).toHaveValue('Escola');
+    expect(screen.getByText('Buscando…')).toBeInTheDocument();
+    expect(await screen.findByText('Escola Municipal')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('Buscando…')).not.toBeInTheDocument());
+    expect(
+      requestLog.some(
+        (item) => item.method === 'GET' && new URL(item.url).searchParams.get('q') === 'Escola',
+      ),
+    ).toBe(true);
+    expect(useUiStore.getState().q).toBe('Escola');
+  });
 });

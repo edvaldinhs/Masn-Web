@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { CRITERIA_FALLBACK, type Category, type Overall } from '../types/api';
-import { contributionResponse, demoUser, places } from './fixtures';
+import { contributionResponse, demoUser, places, presignLocal } from './fixtures';
 
 export interface CapturedRequest {
   method: string;
@@ -35,9 +35,17 @@ export const handlers = [
       if (q && !place.name.toLowerCase().includes(q)) return false;
       return true;
     });
+    const page = Math.max(1, Number(url.searchParams.get('page') ?? '1') || 1);
+    const limit = Math.max(1, Number(url.searchParams.get('limit') ?? '50') || 50);
+    const start = (page - 1) * limit;
     return HttpResponse.json({
-      data: filtered,
-      meta: { page: 1, limit: 50, total: filtered.length, hasMore: false },
+      data: filtered.slice(start, start + limit),
+      meta: {
+        page,
+        limit,
+        total: filtered.length,
+        hasMore: start + limit < filtered.length,
+      },
     });
   }),
 
@@ -85,21 +93,17 @@ export const handlers = [
   }),
   http.post('*/api/v1/auth/logout', () => HttpResponse.json({ message: 'Sessão encerrada.' })),
   http.get('*/api/v1/me', () => HttpResponse.json({ data: { user: demoUser } })),
+  http.patch('*/api/v1/me/consent', async ({ request }) => {
+    const body = await request.json();
+    logRequest(request, body);
+    return HttpResponse.json({ data: { accepted: true } });
+  }),
   http.delete('*/api/v1/me', () => HttpResponse.json({ message: 'Conta excluída.' })),
 
   http.post('*/api/v1/uploads/presign', async ({ request }) => {
     const body = await request.json();
     logRequest(request, body);
-    return HttpResponse.json({
-      data: {
-        key: 'evidencia-teste.jpg',
-        uploadUrl: 'http://localhost:3001/api/v1/uploads/local/evidencia-teste.jpg',
-        method: 'PUT',
-        headers: {},
-        expiresIn: 900,
-        publicUrl: 'http://localhost:3001/api/v1/uploads/evidencia-teste.jpg',
-      },
-    });
+    return HttpResponse.json({ data: presignLocal });
   }),
   http.put('*/api/v1/uploads/local/:key', () => new HttpResponse(null, { status: 204 })),
 ];

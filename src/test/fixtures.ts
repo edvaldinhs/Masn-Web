@@ -1,4 +1,4 @@
-import { CRITERIA_KEYS, type Category, type Criterion, type Overall, type Place, type Status, type User } from '../types/api';
+import { CRITERIA_KEYS, type Category, type Criterion, type Overall, type Place, type PresignData, type Status, type User } from '../types/api';
 
 export const UPDATED_AT = '2026-01-10T12:00:00.000Z';
 
@@ -137,6 +137,17 @@ export const places: Place[] = [
     overrides: { text_information: 'possui', written_attention: 'possui' },
   }),
 ];
+
+export const presignLocal: PresignData = {
+  key: 'evidencia-teste.jpg',
+  uploadUrl: 'http://localhost:3001/api/v1/uploads/local/evidencia-teste.jpg',
+  method: 'PUT',
+  headers: {},
+  expiresIn: 900,
+  publicUrl: 'http://localhost:3001/api/v1/uploads/evidencia-teste.jpg',
+  uploadToken: 'token-de-upload-de-teste',
+  mode: 'local',
+};
 
 export const contributionResponse = {
   id: 'contrib-1',

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../../components/ui/Button';
 import { ErrorMessage, LiveRegion, Skeleton, SuccessMessage } from '../../components/ui/Feedback';
-import { api, isApiError } from '../../lib/apiClient';
+import { api, apiErrorMessage } from '../../lib/apiClient';
 import { formatShortDate } from '../../lib/format';
 import { useDraftStore } from '../../store/draft';
 import { useUiStore } from '../../store/ui';
@@ -54,9 +54,7 @@ export function AccountPage() {
       await signOut();
     } catch (deleteError) {
       setError(
-        isApiError(deleteError)
-          ? deleteError.message
-          : 'Não foi possível excluir a conta. Tente novamente.',
+        apiErrorMessage(deleteError, 'Não foi possível excluir a conta. Tente novamente.'),
       );
     } finally {
       setDeleting(false);

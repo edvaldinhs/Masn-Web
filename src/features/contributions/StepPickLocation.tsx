@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { ErrorMessage, Skeleton } from '../../components/ui/Feedback';
 import { TextField } from '../../components/ui/Field';
+import { useDebounce } from '../../hooks/useDebounce';
 import { useGeolocation } from '../../hooks/useGeolocation';
 import { isValidLatLng, NATAL_BBOX, NATAL_CENTER, type LatLng } from '../../lib/geo';
 import { useDraftStore } from '../../store/draft';
@@ -32,17 +33,10 @@ export function StepPickLocation() {
     ? { lat, lng }
     : { lat: NATAL_CENTER[0], lng: NATAL_CENTER[1] };
 
-  const existing = usePlacesByBounds(NATAL_BBOX, 'all', 'all', '');
-  const filtered = useMemo(() => {
-    const places = existing.data?.data ?? [];
-    const term = search.trim().toLowerCase();
-    if (!term) return places;
-    return places.filter((place) =>
-      [place.name, place.address.neighborhood, place.address.street]
-        .filter(Boolean)
-        .some((value) => value?.toLowerCase().includes(term)),
-    );
-  }, [existing.data?.data, search]);
+  // Busca no servidor (debounce) e paginação por `meta.hasMore`, sem limite fixo de 50.
+  const debouncedSearch = useDebounce(search, 300);
+  const existing = usePlacesByBounds(NATAL_BBOX, 'all', 'all', debouncedSearch);
+  const filtered = existing.data?.data ?? [];
 
   const pick = (point: LatLng) => {
     setValue('lat', Number(point.lat.toFixed(6)), { shouldDirty: true, shouldValidate: true });
@@ -120,6 +114,11 @@ export function StepPickLocation() {
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
+            {search !== debouncedSearch && (
+              <p className="field-hint mt-1" role="status">
+                Buscando…
+              </p>
+            )}
           </div>
           {formState.errors.placeId && (
             <div className="mt-2">
@@ -163,6 +162,16 @@ export function StepPickLocation() {
                 </li>
               ))}
             </ul>
+          )}
+          {existing.hasNextPage && (
+            <Button
+              variant="secondary"
+              className="mt-3"
+              onClick={() => void existing.fetchNextPage()}
+              disabled={existing.isFetchingNextPage}
+            >
+              {existing.isFetchingNextPage ? 'Carregando mais…' : 'Carregar mais'}
+            </Button>
           )}
           {selectedId && (
             <p className="field-hint mt-2" role="status">

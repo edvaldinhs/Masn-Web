@@ -3,6 +3,7 @@ import { NavLink, Outlet } from 'react-router';
 import { BottomNav } from '../components/ui/BottomNav';
 import { LiveRegion, Skeleton } from '../components/ui/Feedback';
 import { useUiStore } from '../store/ui';
+import { UpdateBanner } from './UpdateBanner';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `nav-link min-h-11 rounded-lg px-3 py-2 ${isActive ? 'nav-link-active' : ''}`;
@@ -44,6 +45,7 @@ export function AppLayout() {
         Pular para o conteúdo principal
       </a>
       <Header />
+      <UpdateBanner />
       <main id="conteudo" tabIndex={-1} className="app-main">
         <Suspense fallback={<div className="p-6"><Skeleton label="Carregando página…" /></div>}>
           <Outlet />

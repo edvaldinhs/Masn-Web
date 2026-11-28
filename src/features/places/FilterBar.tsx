@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { CATEGORIES, CATEGORY_LABELS, OVERALL_LABELS, type Category, type Overall } from '../../types/api';
+import { useDebounce } from '../../hooks/useDebounce';
 import { useUiStore } from '../../store/ui';
 
 /** Filtros por categoria, situação geral e busca textual. Todos os controles têm rótulo. */
@@ -9,6 +11,14 @@ export function FilterBar({ resultCount }: { resultCount?: number }) {
   const setCategory = useUiStore((state) => state.setCategory);
   const setStatus = useUiStore((state) => state.setStatus);
   const setQ = useUiStore((state) => state.setQ);
+  const [text, setText] = useState(q);
+  const debouncedText = useDebounce(text, 300);
+  const searching = text !== q;
+
+  useEffect(() => setText(q), [q]);
+  useEffect(() => {
+    if (debouncedText !== q) setQ(debouncedText);
+  }, [debouncedText, q, setQ]);
 
   return (
     <div className="filter-bar" role="search" aria-label="Filtros de locais">
@@ -19,8 +29,8 @@ export function FilterBar({ resultCount }: { resultCount?: number }) {
         id="filter-q"
         type="search"
         placeholder="Buscar local…"
-        value={q}
-        onChange={(event) => setQ(event.target.value)}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
       />
       <label className="sr-only" htmlFor="filter-category">
         Filtrar por categoria
@@ -54,7 +64,12 @@ export function FilterBar({ resultCount }: { resultCount?: number }) {
           </option>
         ))}
       </select>
-      {resultCount !== undefined && (
+      {searching && (
+        <span className="whitespace-nowrap px-2 text-sm font-semibold text-brand" role="status">
+          Buscando…
+        </span>
+      )}
+      {resultCount !== undefined && !searching && (
         <span className="whitespace-nowrap px-2 text-sm font-semibold text-brand" role="status">
           {resultCount} local{resultCount === 1 ? '' : 'is'}
         </span>

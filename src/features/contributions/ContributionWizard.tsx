@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { ErrorMessage, LiveRegion, Skeleton, SuccessMessage } from '../../components/ui/Feedback';
-import { isApiError } from '../../lib/apiClient';
-import { api } from '../../lib/apiClient';
+import { api, apiErrorMessage } from '../../lib/apiClient';
 import { parseLatLng } from '../../lib/geo';
 import { useDraftStore } from '../../store/draft';
 import { useUiStore } from '../../store/ui';
@@ -157,9 +156,7 @@ export function ContributionWizard() {
       clearDraft();
       announce(`Enviado para revisão. ${message}`);
     } catch (error) {
-      setSubmitError(
-        isApiError(error) ? error.message : 'Não foi possível enviar. Tente novamente.',
-      );
+      setSubmitError(apiErrorMessage(error, 'Não foi possível enviar. Tente novamente.'));
       announce('Falha ao enviar a contribuição.');
     } finally {
       setSubmitting(false);
