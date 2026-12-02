@@ -1,7 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 const isTest = Boolean(process.env.VITEST);
@@ -21,7 +20,6 @@ export default defineConfig({
     : {}),
   plugins: [
     react(),
-    tailwindcss(),
     ...(isTest
       ? []
       : [
@@ -37,8 +35,8 @@ export default defineConfig({
               start_url: '/',
               scope: '/',
               display: 'standalone',
-              background_color: '#ffffff',
-              theme_color: '#0b3d5c',
+              background_color: '#f2f2ee',
+              theme_color: '#f2f2ee',
               icons: [
                 { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
                 { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -125,6 +123,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    environmentOptions: { jsdom: { url: 'http://localhost:3000/' } },
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     css: false,

@@ -3,6 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { FilterBar } from '../src/features/places/FilterBar';
+import { PlacesFilters } from '../src/features/places/PlacesFilters';
 import { usePlacesByBounds } from '../src/features/places/usePlaces';
 import type { Bbox } from '../src/types/api';
 import { requestLog } from '../src/test/handlers';
@@ -18,6 +19,7 @@ function FilterHarness() {
   return (
     <div>
       <FilterBar resultCount={data?.data.length} />
+      <PlacesFilters />
       <ul aria-label="Resultados">
         {data?.data.map((place) => (
           <li key={place.id}>{place.name}</li>

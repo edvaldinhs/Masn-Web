@@ -14,7 +14,7 @@ const iconProps = {
   viewBox: '0 0 24 24',
   fill: 'none',
   stroke: 'currentColor',
-  strokeWidth: 2,
+  strokeWidth: 1.25,
   strokeLinecap: 'round' as const,
   strokeLinejoin: 'round' as const,
   'aria-hidden': true,
@@ -65,7 +65,7 @@ const items: Item[] = [
 ];
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `bottom-nav-item min-h-11 ${isActive ? 'bottom-nav-item-active' : ''}`;
+  `bottom-nav-item ${isActive ? 'bottom-nav-item-active' : ''}`;
 
 /** Navegação inferior mobile, com quatro destinos e alvos de toque de 44 px. */
 export function BottomNav() {
@@ -74,7 +74,7 @@ export function BottomNav() {
       <div className="bottom-nav-inner">
         {items.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className={navClass}>
-            {item.icon}
+            <span className="bottom-nav-icon">{item.icon}</span>
             <span>{item.label}</span>
           </NavLink>
         ))}

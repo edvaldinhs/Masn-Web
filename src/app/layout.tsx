@@ -1,34 +1,91 @@
-import { Suspense } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { Suspense, useRef } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { BottomNav } from '../components/ui/BottomNav';
 import { LiveRegion, Skeleton } from '../components/ui/Feedback';
+import { FilterBar } from '../features/places/FilterBar';
+import { useMediaQuery } from '../hooks/useMediaQuery';
+import { gsap, motionAllowed, useGSAP } from '../lib/motion';
 import { useUiStore } from '../store/ui';
 import { UpdateBanner } from './UpdateBanner';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `nav-link min-h-11 rounded-lg px-3 py-2 ${isActive ? 'nav-link-active' : ''}`;
+  `nav-link ${isActive ? 'nav-link-active' : ''}`;
 
 export function Header() {
+  const headerRef = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  const isDesktop = useMediaQuery('(min-width: 1024px)');
+  const onMap = pathname === '/' || pathname.startsWith('/local/');
+
+  useGSAP(
+    () => {
+      const header = headerRef.current;
+      if (!header || !motionAllowed()) return;
+
+      const ring = header.querySelector<SVGCircleElement>('.brand-glyph circle');
+      if (ring?.getTotalLength) {
+        const length = ring.getTotalLength();
+        gsap.set(ring, { strokeDasharray: length, strokeDashoffset: length });
+        gsap.to(ring, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.out' });
+      }
+
+      gsap.from(header.querySelector('.brand'), {
+        autoAlpha: 0,
+        x: -6,
+        duration: 0.35,
+        ease: 'power2.out',
+        clearProps: 'opacity,visibility,transform',
+      });
+      gsap.from(header.querySelectorAll('[data-nav-item]'), {
+        autoAlpha: 0,
+        y: -6,
+        duration: 0.32,
+        stagger: 0.045,
+        delay: 0.08,
+        ease: 'power2.out',
+        clearProps: 'opacity,visibility,transform',
+      });
+    },
+    { scope: headerRef },
+  );
+
   return (
-    <header className="app-header">
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2 sm:px-5">
-        <NavLink to="/" className="brand flex min-h-11 items-center gap-2 px-1 text-xl font-black">
+    <header className="app-header" ref={headerRef}>
+      <div className="app-header-inner">
+        <NavLink to="/" className="brand" aria-label="Masn, ir para o mapa">
           <span className="brand-mark" aria-hidden="true">
-            ◎
+            <svg
+              className="brand-glyph"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.25}
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="8" />
+              <circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none" />
+            </svg>
           </span>
-          <span>Masn</span>
+          <span className="brand-name">Masn</span>
         </NavLink>
-        <nav aria-label="Navegação principal" className="flex flex-1 flex-wrap gap-1">
-          <NavLink to="/" end className={navClass}>
+        {onMap && isDesktop && (
+          <div className="header-filter">
+            <FilterBar />
+          </div>
+        )}
+        <nav aria-label="Navegação principal" className="app-nav">
+          <NavLink to="/" end className={navClass} data-nav-item>
             Mapa
           </NavLink>
-          <NavLink to="/contribuir" className={navClass}>
+          <NavLink to="/contribuir" className={navClass} data-nav-item>
             Contribuir
           </NavLink>
-          <NavLink to="/conta" className={navClass}>
+          <NavLink to="/conta" className={navClass} data-nav-item>
             Minha conta
           </NavLink>
-          <NavLink to="/sobre" className={navClass}>
+          <NavLink to="/sobre" className={navClass} data-nav-item>
             Sobre
           </NavLink>
         </nav>
@@ -47,7 +104,13 @@ export function AppLayout() {
       <Header />
       <UpdateBanner />
       <main id="conteudo" tabIndex={-1} className="app-main">
-        <Suspense fallback={<div className="p-6"><Skeleton label="Carregando página…" /></div>}>
+        <Suspense
+          fallback={
+            <div className="route-loading">
+              <Skeleton label="Carregando página…" />
+            </div>
+          }
+        >
           <Outlet />
         </Suspense>
       </main>
@@ -59,12 +122,15 @@ export function AppLayout() {
 
 export function NotFoundPage() {
   return (
-    <div className="mx-auto max-w-xl p-6">
-      <h1 className="text-2xl font-bold">Página não encontrada</h1>
-      <p className="mt-2">O endereço acessado não existe.</p>
-      <NavLink to="/" className="btn btn-primary mt-4 inline-flex min-h-11 items-center rounded-lg px-4">
-        Voltar ao mapa
-      </NavLink>
-    </div>
+    <main className="page page--narrow error-page">
+      <p className="micro">404 · Masn</p>
+      <h1 className="error-page-title">Página não encontrada</h1>
+      <p className="muted">O endereço acessado não existe.</p>
+      <div className="page-actions">
+        <NavLink to="/" className="btn btn-primary">
+          Voltar ao mapa
+        </NavLink>
+      </div>
+    </main>
   );
 }

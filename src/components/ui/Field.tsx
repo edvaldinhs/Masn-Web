@@ -64,7 +64,7 @@ export function TextAreaField({ label, hint, error, ...props }: TextareaProps) {
   return (
     <FieldShell label={label} hint={hint} error={error}>
       {(id) => (
-        <textarea id={id} className={`input min-h-24 ${error ? 'input-error' : ''}`} {...props} />
+        <textarea id={id} className={`input ${error ? 'input-error' : ''}`} {...props} />
       )}
     </FieldShell>
   );

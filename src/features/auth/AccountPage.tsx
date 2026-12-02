@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { Reveal } from '../../components/motion/Reveal';
 import { Button } from '../../components/ui/Button';
 import { ErrorMessage, LiveRegion, Skeleton, SuccessMessage } from '../../components/ui/Feedback';
 import { api, apiErrorMessage } from '../../lib/apiClient';
@@ -25,7 +26,7 @@ export function AccountPage() {
 
   if (status === 'loading') {
     return (
-      <div className="mx-auto max-w-2xl p-6">
+      <div className="page page--narrow">
         <Skeleton label="Carregando conta…" />
       </div>
     );
@@ -33,12 +34,17 @@ export function AccountPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="mx-auto max-w-2xl p-6">
-        <h1 className="text-2xl font-black text-brand">Minha conta</h1>
-        <p className="field-hint mt-1">Entre para ver seu perfil e suas contribuições.</p>
-        <div className="wizard-card mt-4">
+      <div className="page page--narrow account-page">
+        <header className="page-header">
+          <div className="page-header-copy">
+            <p className="micro">Conta · Masn</p>
+            <h1 className="page-title">Minha conta</h1>
+            <p className="page-lead">Entre para acompanhar suas contribuições.</p>
+          </div>
+        </header>
+        <section className="account-panel" aria-label="Entrar na conta">
           <AuthButtons />
-        </div>
+        </section>
       </div>
     );
   }
@@ -49,112 +55,112 @@ export function AccountPage() {
     try {
       await api.delete('/me');
       setConfirming(false);
-      setMessage('Conta excluída. Seus dados foram removidos da API.');
+      setMessage('Conta excluída.');
       announce('Conta excluída com sucesso.');
       await signOut();
     } catch (deleteError) {
-      setError(
-        apiErrorMessage(deleteError, 'Não foi possível excluir a conta. Tente novamente.'),
-      );
+      setError(apiErrorMessage(deleteError, 'Não foi possível excluir a conta. Tente novamente.'));
     } finally {
       setDeleting(false);
     }
   };
 
   return (
-    <div className="mx-auto max-w-2xl p-6">
+    <div className="page page--narrow account-page">
       <LiveRegion message={message} />
-      <h1 className="text-2xl font-black text-brand">Minha conta</h1>
-
-      {message && (
-        <div className="mt-4">
-          <SuccessMessage>{message}</SuccessMessage>
+      <header className="page-header">
+        <div className="page-header-copy">
+          <p className="micro">Conta · Masn</p>
+          <h1 className="page-title">Minha conta</h1>
         </div>
-      )}
+      </header>
 
-      <section className="wizard-card mt-4" aria-labelledby="profile-title">
-        <h2 id="profile-title" className="text-lg font-bold">
-          Perfil
-        </h2>
-        <dl className="mt-2 space-y-1">
-          <div>
-            <dt className="text-muted">Nome</dt>
-            <dd className="font-semibold">{user?.displayName || 'Contribuidor anônimo'}</dd>
-          </div>
-          <div>
-            <dt className="text-muted">Identificador</dt>
-            <dd className="font-mono text-sm">{user?.id}</dd>
-          </div>
-          <div>
-            <dt className="text-muted">Permissão</dt>
-            <dd>{user?.role}</dd>
-          </div>
-        </dl>
-        <p className="field-hint mt-3">
-          Não guardamos e-mail nem dados pessoais além do nome opcional exibido acima.
-        </p>
-      </section>
+      {message && <SuccessMessage>{message}</SuccessMessage>}
 
-      <section className="wizard-card mt-4" aria-labelledby="contrib-title">
-        <h2 id="contrib-title" className="text-lg font-bold">
-          Minhas contribuições
-        </h2>
-        <p className="mt-1 text-3xl font-black text-brand" role="status">
-          {submissions.length}
-        </p>
-        <p className="field-hint">contribuições enviadas neste dispositivo</p>
-        {submissions.length > 0 && (
-          <ul className="mt-3 space-y-2">
-            {submissions.slice(0, 10).map((submission) => (
-              <li key={submission.id} className="info-tile">
-                <strong>{submission.name}</strong>
-                <p className="text-sm text-muted">
-                  {submission.status} · {formatShortDate(submission.createdAt)}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-        <Link
-          to="/contribuir"
-          className="btn btn-secondary mt-4 inline-flex min-h-11 items-center rounded-lg px-4"
-        >
-          Fazer nova contribuição
-        </Link>
-        <p className="field-hint mt-2">
-          O contrato da API não expõe histórico por usuário; a contagem acima é local e não substitui
-          o painel de moderação.
-        </p>
-      </section>
+      <Reveal className="account-page" stagger>
+        <section className="account-panel" aria-labelledby="profile-title" data-stagger>
+          <h2 id="profile-title" className="account-panel-title">
+            Perfil
+          </h2>
+          <dl className="profile-list">
+            <div className="profile-row">
+              <dt className="profile-label">Nome</dt>
+              <dd className="profile-value">{user?.displayName || 'Contribuidor anônimo'}</dd>
+            </div>
+            <div className="profile-row">
+              <dt className="profile-label">Identificador</dt>
+              <dd className="profile-value profile-value--mono">{user?.id}</dd>
+            </div>
+            <div className="profile-row">
+              <dt className="profile-label">Permissão</dt>
+              <dd className="profile-value">{user?.role}</dd>
+            </div>
+          </dl>
+          <p className="account-note">Sem e-mail ou dados pessoais além do nome opcional.</p>
+        </section>
 
-      <section className="wizard-card mt-4" aria-labelledby="danger-title">
-        <h2 id="danger-title" className="text-lg font-bold">
-          Encerrar
-        </h2>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => void signOut()}>
-            Sair da conta
-          </Button>
-          <Button variant="danger" onClick={() => setConfirming(true)}>
-            Excluir conta
-          </Button>
-        </div>
-        {error && (
-          <div className="mt-3">
-            <ErrorMessage>{error}</ErrorMessage>
+        <section className="account-panel" aria-labelledby="contrib-title" data-stagger>
+          <h2 id="contrib-title" className="account-panel-title">
+            Contribuições
+          </h2>
+          <p className="submission-count" role="status">
+            {submissions.length}
+          </p>
+          <p className="submission-caption">enviadas neste dispositivo</p>
+          {submissions.length > 0 && (
+            <ul className="submission-list">
+              {submissions.slice(0, 10).map((submission) => (
+                <li key={submission.id} className="submission-item">
+                  <strong>{submission.name}</strong>
+                  <p className="submission-meta">
+                    {submission.status} · {formatShortDate(submission.createdAt)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="account-actions">
+            <Link to="/contribuir" className="btn btn-secondary">
+              Fazer nova contribuição
+            </Link>
           </div>
-        )}
-      </section>
+        </section>
+
+        <section className="account-panel" aria-labelledby="danger-title" data-stagger>
+          <h2 id="danger-title" className="account-panel-title">
+            Encerrar
+          </h2>
+          <div className="account-actions">
+            <Button variant="secondary" onClick={() => void signOut()}>
+              Sair da conta
+            </Button>
+            <Button variant="danger" onClick={() => setConfirming(true)}>
+              Excluir conta
+            </Button>
+          </div>
+          {error && <ErrorMessage>{error}</ErrorMessage>}
+        </section>
+      </Reveal>
 
       {confirming && (
-        <div className="fixed inset-0 z-[2000] grid place-items-center bg-black/50 p-4">
-          <div className="wizard-card m-0 max-w-md" role="dialog" aria-modal="true" aria-labelledby="confirm-delete-title">
-            <h2 id="confirm-delete-title" className="text-lg font-bold">
+        <div className="modal-backdrop">
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-delete-title"
+          >
+            <h2 id="confirm-delete-title" className="modal-title">
               Excluir conta permanentemente?
             </h2>
-            <p className="mt-2">Esta ação remove sua sessão e os dados da conta na API. Não é possível desfazer.</p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button ref={cancelRef} variant="secondary" onClick={() => setConfirming(false)} disabled={deleting}>
+            <p className="modal-text">Esta ação remove sua sessão e os dados da conta. Não é possível desfazer.</p>
+            <div className="modal-actions">
+              <Button
+                ref={cancelRef}
+                variant="secondary"
+                onClick={() => setConfirming(false)}
+                disabled={deleting}
+              >
                 Cancelar
               </Button>
               <Button variant="danger" onClick={() => void handleDelete()} disabled={deleting}>

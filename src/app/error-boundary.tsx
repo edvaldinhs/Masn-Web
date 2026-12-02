@@ -22,17 +22,16 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="mx-auto max-w-xl p-6" role="alert">
-          <h1 className="text-2xl font-bold">Algo deu errado</h1>
-          <p className="mt-2">Não foi possível carregar esta tela. Recarregue a página para tentar de novo.</p>
-          <button
-            type="button"
-            className="btn btn-primary mt-4 min-h-11 rounded-lg px-4"
-            onClick={() => window.location.reload()}
-          >
-            Recarregar página
-          </button>
-        </div>
+        <main className="page page--narrow error-page" role="alert">
+          <p className="micro">Erro · Masn</p>
+          <h1 className="error-page-title">Algo deu errado</h1>
+          <p className="muted">Não foi possível carregar esta tela.</p>
+          <div className="page-actions">
+            <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+              Recarregar página
+            </button>
+          </div>
+        </main>
       );
     }
     return this.props.children;

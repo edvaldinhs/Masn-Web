@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { Button } from '../../components/ui/Button';
 import { ErrorMessage, LiveRegion, Skeleton, SuccessMessage } from '../../components/ui/Feedback';
 import { api, apiErrorMessage } from '../../lib/apiClient';
 import { parseLatLng } from '../../lib/geo';
+import { gsap, motionAllowed, useGSAP } from '../../lib/motion';
 import { useDraftStore } from '../../store/draft';
 import { useUiStore } from '../../store/ui';
 import type { Contribution } from '../../types/api';
@@ -34,8 +36,11 @@ const STEP_FIELDS: FieldPath<WizardFormValues>[][] = [
 function WizardPage({ children }: { children: ReactNode }) {
   return (
     <div className="wizard-page">
-      <h1 className="text-2xl font-black text-brand">Contribuir com um local</h1>
-      <p className="field-hint mt-1">Leva cerca de 3 minutos. Seus dados ajudam outras pessoas surdas.</p>
+      <header className="wizard-header">
+        <p className="micro">Contribuição · Masn</p>
+        <h1 className="wizard-title">Contribuir com um local</h1>
+        <p className="wizard-lead">Leva cerca de 3 minutos.</p>
+      </header>
       {children}
     </div>
   );
@@ -61,6 +66,7 @@ export function ContributionWizard() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [success, setSuccess] = useState<{ message: string; id: string } | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const initialDraft = draft
     ? draft
@@ -78,6 +84,23 @@ export function ContributionWizard() {
     mode: 'onSubmit',
   });
   const { handleSubmit, trigger, watch, setValue } = form;
+
+  useGSAP(
+    () => {
+      const formElement = formRef.current;
+      if (!formElement || !motionAllowed()) return;
+      const panel = formElement.querySelector('.step-panel');
+      if (!panel) return;
+      gsap.from(panel, {
+        autoAlpha: 0,
+        y: 8,
+        duration: 0.3,
+        ease: 'power2.out',
+        clearProps: 'opacity,visibility,transform',
+      });
+    },
+    { scope: formRef, dependencies: [step] },
+  );
 
   useEffect(() => {
     initDraft(
@@ -110,14 +133,10 @@ export function ContributionWizard() {
   if (!isAuthenticated) {
     return (
       <WizardPage>
-        <div className="wizard-card">
-          <h2 className="text-lg font-bold">Entre para contribuir</h2>
-          <p className="field-hint mt-1">
-            Seu rascunho fica salvo neste dispositivo e continua aqui depois do login.
-          </p>
-          <div className="mt-4">
-            <AuthButtons />
-          </div>
+        <div className="wizard-card wizard-auth">
+          <h2 className="step-title">Entre para contribuir</h2>
+          <p className="step-lead">O rascunho fica salvo neste dispositivo e continua após o login.</p>
+          <AuthButtons />
         </div>
       </WizardPage>
     );
@@ -166,18 +185,18 @@ export function ContributionWizard() {
   if (success) {
     return (
       <WizardPage>
-        <div className="wizard-card">
+        <div className="wizard-card wizard-success">
           <SuccessMessage>
-            <h2 className="text-xl font-bold">Enviado para revisão</h2>
+            <h2 className="wizard-success-title">Enviado para revisão</h2>
             <p>{success.message}</p>
-            <p className="mt-1 text-sm">Protocolo: {success.id}</p>
+            <p className="wizard-success-protocol">Protocolo: {success.id}</p>
           </SuccessMessage>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Link className="btn btn-primary inline-flex min-h-11 items-center rounded-lg px-4" to="/">
+          <div className="wizard-success-actions">
+            <Link className="btn btn-primary" to="/">
               Voltar ao mapa
             </Link>
             <Link
-              className="btn btn-secondary inline-flex min-h-11 items-center rounded-lg px-4"
+              className="btn btn-secondary"
               to="/contribuir"
               onClick={() => {
                 setSuccess(null);
@@ -197,14 +216,22 @@ export function ContributionWizard() {
       <LiveRegion message={`Passo ${step + 1} de 4: ${STEP_NAMES[step]}.`} />
       <ol className="step-list" aria-label="Etapas da contribuição">
         {STEP_NAMES.map((name, index) => (
-          <li key={name} aria-current={index === step ? 'step' : undefined}>
-            {index + 1}. {name}
+          <li
+            key={name}
+            className={`step-item ${index < step ? 'is-done' : ''} ${
+              index === step ? 'is-active' : ''
+            }`}
+            aria-current={index === step ? 'step' : undefined}
+          >
+            <span className="step-number">{index + 1}</span>
+            <span className="step-name">{name}</span>
           </li>
         ))}
       </ol>
 
       <FormProvider {...form}>
         <form
+          ref={formRef}
           className="wizard-card"
           onSubmit={(event) => {
             event.preventDefault();
@@ -219,29 +246,25 @@ export function ContributionWizard() {
           {step === 3 && <StepReview submitting={submitting} />}
 
           {submitError && (
-            <div className="mt-4">
+            <div className="step-error">
               <ErrorMessage>{submitError}</ErrorMessage>
             </div>
           )}
 
           <div className="step-actions">
             {step > 0 && (
-              <button
-                type="button"
-                className="btn btn-secondary min-h-11 rounded-lg px-4"
-                onClick={() => setStep(step - 1)}
-              >
+              <Button variant="secondary" onClick={() => setStep(step - 1)}>
                 Voltar
-              </button>
+              </Button>
             )}
             {step < 3 && (
-              <button type="submit" className="btn btn-primary min-h-11 rounded-lg px-4">
+              <Button type="submit" className="step-next">
                 Continuar
-              </button>
+              </Button>
             )}
             {step === 3 && (
-              <span className="text-sm text-muted" role="note">
-                Ao enviar você concorda com a revisão das informações pela equipe Masn.
+              <span className="step-note" role="note">
+                Ao enviar, você concorda com a revisão das informações pela equipe Masn.
               </span>
             )}
           </div>

@@ -1,3 +1,4 @@
+import './storageShim';
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
@@ -26,6 +27,7 @@ afterEach(() => {
   resetApiClientState();
   useUiStore.getState().resetFilters();
   useUiStore.getState().setMapClick(null);
+  useUiStore.getState().setListOpen(false);
   useUiStore.getState().announce('');
   useDraftStore.setState({ draft: null, step: 0, editingId: undefined, submissions: [] });
 });

@@ -24,7 +24,7 @@ export function AuthButtons() {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="auth-stack">
       <GoogleSignInButton />
       {DEV_AUTH_ENABLED && (
         <>
@@ -34,9 +34,7 @@ export function AuthButtons() {
           <Button fullWidth onClick={() => void handleDemo()} disabled={loading}>
             {loading ? 'Entrando…' : 'Entrar como demo'}
           </Button>
-          <p className="field-hint">
-            Modo demo disponível apenas fora de produção. Nenhum e-mail é solicitado.
-          </p>
+          <p className="auth-hint">Modo demo disponível apenas fora de produção.</p>
         </>
       )}
       {error && <ErrorMessage>{error}</ErrorMessage>}

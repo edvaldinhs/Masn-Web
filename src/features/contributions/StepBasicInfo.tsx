@@ -9,13 +9,15 @@ export function StepBasicInfo() {
   const errors = formState.errors;
 
   return (
-    <section aria-labelledby="step-basic-title">
-      <h2 id="step-basic-title" className="text-xl font-bold">
-        2. Dados básicos
-      </h2>
-      <p className="field-hint mt-1">Campos marcados como opcionais podem ficar em branco.</p>
+    <section className="step-panel" aria-labelledby="step-basic-title">
+      <div>
+        <h2 id="step-basic-title" className="step-title">
+          2. Dados básicos
+        </h2>
+        <p className="step-lead">Campos opcionais podem ficar em branco.</p>
+      </div>
 
-      <div className="mt-4">
+      <div className="field-group">
         <TextField
           label="Nome do local"
           required
@@ -25,16 +27,17 @@ export function StepBasicInfo() {
         />
         <SelectField
           label="Categoria"
-          options={[
-            ...CATEGORIES.map((category) => ({ value: category, label: CATEGORY_LABELS[category] })),
-          ]}
+          options={CATEGORIES.map((category) => ({
+            value: category,
+            label: CATEGORY_LABELS[category],
+          }))}
           {...register('category')}
         />
         <TextAreaField label="Descrição (opcional)" rows={3} {...register('description')} />
       </div>
 
-      <fieldset className="mt-2">
-        <legend className="field-label">Endereço</legend>
+      <fieldset className="field-group">
+        <legend className="field-label field-legend">Endereço</legend>
         <div className="review-grid">
           <TextField label="Rua (opcional)" {...register('street')} />
           <TextField label="Número (opcional)" {...register('number')} />
@@ -46,21 +49,18 @@ export function StepBasicInfo() {
         </div>
       </fieldset>
 
-      <fieldset className="mt-4">
-        <legend className="field-label">Contatos (canais escritos são essenciais)</legend>
+      <fieldset className="field-group">
+        <legend className="field-label field-legend">Contatos</legend>
         <div className="review-grid">
           <TextField label="Telefone (opcional)" type="tel" {...register('phone')} />
           <TextField label="WhatsApp (opcional)" type="tel" {...register('whatsapp')} />
           <TextField label="SMS (opcional)" type="tel" {...register('sms')} />
           <TextField label="Site (opcional)" type="url" {...register('website')} />
         </div>
-        <p className="field-hint mt-2">
-          Não solicitamos e-mail: a conta é anônima e nenhum endereço de e-mail é armazenado.
-        </p>
       </fieldset>
 
-      <fieldset className="mt-4">
-        <legend className="field-label">Horários de abertura e fechamento (opcional)</legend>
+      <fieldset className="field-group">
+        <legend className="field-label field-legend">Horários (opcional)</legend>
         <div className="hours-grid">
           <div className="hours-head" aria-hidden="true">
             <span>Dia</span>

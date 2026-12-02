@@ -1,7 +1,7 @@
 import { Button } from '../../components/ui/Button';
 import { ErrorMessage, Skeleton } from '../../components/ui/Feedback';
 import { Sheet } from '../../components/ui/Sheet';
-import { formatAddress, formatDate, formatOpeningHours } from '../../lib/format';
+import { formatAddress, formatDate, weekdayLabel } from '../../lib/format';
 import { CATEGORY_LABELS, type Place } from '../../types/api';
 import { AccessibilityReport } from './AccessibilityReport';
 import { useCriteriaCatalog, usePlace } from './usePlaces';
@@ -36,7 +36,7 @@ function ContactLinks({ place }: { place: Place }) {
       href: /^https?:\/\//.test(contact.website) ? contact.website : `https://${contact.website}`,
     });
   }
-  if (!links.length) return <p className="text-muted">Contatos não informados.</p>;
+  if (!links.length) return <p className="detail-empty">Contatos não informados.</p>;
   return (
     <div className="contact-links">
       {links.map((link) => (
@@ -75,39 +75,54 @@ export function PlaceDetails({ id, onClose }: PlaceDetailsProps) {
           <ErrorMessage>
             Não foi possível carregar este local. Verifique sua conexão e tente novamente.
           </ErrorMessage>
-          <Button className="mt-4" onClick={onClose}>
-            Voltar ao mapa
-          </Button>
+          <div className="page-actions">
+            <Button onClick={onClose}>Voltar ao mapa</Button>
+          </div>
         </div>
       </div>
     );
   }
 
   const place = data.data;
+  const hours = [...(place.openingHours ?? [])].sort((a, b) => a.day - b.day);
+
   return (
     <Sheet title={place.name} onClose={onClose}>
-      <div>
-        <p className="text-brand font-bold">{CATEGORY_LABELS[place.category]}</p>
-        {place.description && <p className="mt-1">{place.description}</p>}
-        <p className="mt-2 text-muted">{formatAddress(place.address)}</p>
-        <p className="mt-1 text-sm text-muted">Atualizado em {formatDate(place.updatedAt)}</p>
+      <div className="detail-summary" data-stagger>
+        <p className="micro">{CATEGORY_LABELS[place.category]}</p>
+        {place.description && <p className="detail-description">{place.description}</p>}
+        <p className="detail-address">{formatAddress(place.address)}</p>
+        <p className="report-meta">Atualizado em {formatDate(place.updatedAt)}</p>
       </div>
 
-      <section className="detail-section" aria-labelledby="contact-title">
-        <h3 id="contact-title">Contatos</h3>
+      <section className="detail-section" aria-labelledby="contact-title" data-stagger>
+        <h3 id="contact-title" className="detail-section-title">
+          Contatos
+        </h3>
         <ContactLinks place={place} />
       </section>
 
-      <section className="detail-section" aria-labelledby="hours-title">
-        <h3 id="hours-title">Horários</h3>
-        <ul className="text-sm">
-          {formatOpeningHours(place.openingHours).map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
+      <section className="detail-section" aria-labelledby="hours-title" data-stagger>
+        <h3 id="hours-title" className="detail-section-title">
+          Horários
+        </h3>
+        {hours.length ? (
+          <ul className="hours-list">
+            {hours.map((item) => (
+              <li key={item.day} className="hours-item">
+                <span className="hours-day">{weekdayLabel(item.day)}</span>
+                <span className="hours-time">
+                  {item.open || item.close ? `${item.open ?? '—'}–${item.close ?? '—'}` : 'Fechado'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="detail-empty">Horários não informados.</p>
+        )}
       </section>
 
-      <div className="detail-section">
+      <div className="detail-section" data-stagger>
         <AccessibilityReport place={place} catalog={catalog} />
       </div>
     </Sheet>

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { gsap, motionAllowed, useGSAP } from '../../lib/motion';
 import { IconClose } from './Icons';
 
 interface SheetProps {
@@ -20,15 +21,20 @@ export function Sheet({ title, onClose, closeLabel = 'Fechar detalhes do local',
   const isDesktop = useMediaQuery('(min-width: 1024px)');
   const containerRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const titleId = useId();
 
   useEffect(() => {
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    closeRef.current?.focus();
+    const typingInSearch =
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement.closest('.filter-bar') !== null;
+    if (!typingInSearch) closeRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (event.key !== 'Tab' || isDesktop || !containerRef.current) return;
@@ -49,18 +55,74 @@ export function Sheet({ title, onClose, closeLabel = 'Fechar detalhes do local',
       document.removeEventListener('keydown', onKeyDown);
       previous?.focus();
     };
-  }, [isDesktop, onClose]);
+  }, [isDesktop]);
+
+  useGSAP(
+    () => {
+      const panel = containerRef.current;
+      if (!panel || !motionAllowed()) return;
+
+      // Painel lateral (>=640px) entra pela direita; bottom sheet entra por baixo.
+      const fromRight = window.matchMedia('(min-width: 640px)').matches;
+      if (fromRight) {
+        gsap.from(panel, {
+          xPercent: 100,
+          duration: 0.42,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        });
+      } else {
+        const distance = window.innerHeight - panel.getBoundingClientRect().top + 24;
+        gsap.from(panel, {
+          y: distance,
+          duration: 0.42,
+          ease: 'power3.out',
+          clearProps: 'transform',
+        });
+      }
+
+      const header = panel.querySelector('.detail-panel-header');
+      if (header) {
+        gsap.from(header, {
+          autoAlpha: 0,
+          y: -6,
+          duration: 0.28,
+          ease: 'power2.out',
+          clearProps: 'opacity,visibility,transform',
+        });
+      }
+
+      const staggered = Array.from(panel.querySelectorAll('[data-stagger]'));
+      const targets = staggered.length
+        ? staggered
+        : Array.from(panel.querySelectorAll('.detail-panel-body > *'));
+
+      if (targets.length) {
+        gsap.from(targets, {
+          autoAlpha: 0,
+          y: 8,
+          duration: 0.34,
+          delay: 0.04,
+          stagger: 0.035,
+          ease: 'power2.out',
+          clearProps: 'opacity,visibility,transform',
+        });
+      }
+    },
+    { scope: containerRef },
+  );
 
   return (
     <div
       ref={containerRef}
-      className="detail-panel"
+      className="detail-panel detail-panel--gsap"
       role={isDesktop ? 'complementary' : 'dialog'}
       aria-modal={isDesktop ? undefined : true}
       aria-labelledby={titleId}
     >
+      <div className="sheet-grip" aria-hidden="true" />
       <div className="detail-panel-header">
-        <h2 id={titleId} className="truncate text-lg font-bold">
+        <h2 id={titleId} className="detail-panel-title">
           {title}
         </h2>
         <button

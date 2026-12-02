@@ -47,10 +47,10 @@ export function GoogleSignInButton() {
 
   if (!googleConfigured()) {
     return (
-      <p className="field-hint" role="note">
+      <p className="auth-hint" role="note">
         {IS_PROD
-          ? 'Login com Google não configurado neste build. Defina VITE_GOOGLE_CLIENT_ID com o Client ID autorizado e recompile.'
-          : 'Login com Google sem configuração: defina VITE_GOOGLE_CLIENT_ID para habilitá-lo. Você também pode entrar como demo.'}
+          ? 'Login com Google não configurado neste build.'
+          : 'Google não configurado. Use o modo demo para entrar.'}
       </p>
     );
   }
@@ -63,14 +63,14 @@ export function GoogleSignInButton() {
         aria-label="Entrar com Google"
       />
       {error && (
-        <p className="field-error mt-2" role="alert">
+        <p className="field-error" role="alert">
           {error}
         </p>
       )}
       {state === 'error' && (
         <button
           type="button"
-          className="btn btn-secondary mt-2 min-h-11 rounded-lg px-4"
+          className="btn btn-secondary"
           onClick={() => {
             setError('');
             void loadGoogleIdentityServices().then((ok) => {

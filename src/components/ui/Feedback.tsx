@@ -23,7 +23,9 @@ export function SuccessMessage({ children }: { children: ReactNode }) {
 export function ErrorMessage({ children }: { children: ReactNode }) {
   return (
     <div className="error-message" role="alert">
-      <span aria-hidden="true">!</span>
+      <span className="error-icon" aria-hidden="true">
+        !
+      </span>
       <div>{children}</div>
     </div>
   );
@@ -31,11 +33,11 @@ export function ErrorMessage({ children }: { children: ReactNode }) {
 
 export function Skeleton({ label = 'Carregando…' }: { label?: string }) {
   return (
-    <div className="space-y-3" role="status" aria-live="polite">
+    <div className="skeleton-stack" role="status" aria-live="polite">
       <span className="sr-only">{label}</span>
-      <div className="skeleton h-5 w-2/3" aria-hidden="true" />
-      <div className="skeleton h-4 w-full" aria-hidden="true" />
-      <div className="skeleton h-4 w-4/5" aria-hidden="true" />
+      <div className="skeleton skeleton--lg" aria-hidden="true" />
+      <div className="skeleton skeleton--md" aria-hidden="true" />
+      <div className="skeleton skeleton--sm" aria-hidden="true" />
     </div>
   );
 }
@@ -54,8 +56,8 @@ export function EmptyState({
       <div className="empty-icon" aria-hidden="true">
         ◎
       </div>
-      <h2 className="text-lg font-bold">{title}</h2>
-      <p>{description}</p>
+      <h2 className="empty-title">{title}</h2>
+      <p className="empty-text">{description}</p>
       {children}
     </div>
   );

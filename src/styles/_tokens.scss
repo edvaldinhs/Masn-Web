@@ -1,0 +1,79 @@
+// Breakpoints (Sass) + runtime design tokens (CSS custom properties).
+$bp-sm: 640px;
+$bp-md: 768px;
+$bp-lg: 1024px;
+$bp-xl: 1280px;
+
+:root {
+  /* Papel e tinta: superfícies 2D, sem elevação, contraste por filete. */
+  --color-canvas: #f2f2ee;
+  --color-surface: #ffffff;
+  --color-paper: #ffffff;
+  --color-ink: #0c0c0c;
+  --color-muted: #565650;
+  --color-border: #c9c9c2;
+  --color-rule: #0c0c0c;
+
+  --color-brand: #0c0c0c;
+  --color-brand-dark: #000000;
+  --color-focus: #0c0c0c;
+  --color-error: #d3241a;
+  --color-success: #0e7a43;
+
+  /* Status: cor sólida + texto com contraste >= 4.5:1. Sem tints de fundo. */
+  --status-possui: #0e7a43;
+  --status-possui-text: #0a5c34;
+  --status-nao-possui: #d3241a;
+  --status-nao-possui-text: #a81f16;
+  --status-nao-confirmado: #4b5563;
+  --status-nao-confirmado-text: #3b4450;
+  --status-incerto: #b45309;
+  --status-incerto-text: #8a4808;
+
+  /* Geometria: escalas matemáticas e consistentes. */
+  --line: 1px;
+  --rule: 2px;
+  --radius-container: 16px;
+  --radius-tile: 12px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Tipografia: neo-grotesca para display, monoespaçada para números. */
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --tracking-display: -0.03em;
+  --tracking-micro: 0.1em;
+  --text-display: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
+  --text-title: 1.25rem;
+  --text-micro: 0.6875rem;
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --header-height: 64px;
+  --bottom-nav-height: 72px;
+  --header-offset: calc(var(--header-height) + 1px);
+  --bottom-nav-offset: calc(var(--bottom-nav-height) + 1px);
+  --panel-width: 390px;
+}
+
+@media (min-width: $bp-lg) {
+  :root {
+    --header-height: 68px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: #6b6b64;
+    --color-muted: #2a2a26;
+  }
+}

@@ -8,6 +8,7 @@ import { useGeolocation } from '../../hooks/useGeolocation';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { TILE_URL } from '../../lib/env';
 import { DEFAULT_ZOOM, NATAL_CENTER, type Bbox, type LatLng } from '../../lib/geo';
+import { gsap, motionAllowed, useGSAP } from '../../lib/motion';
 import type { Place } from '../../types/api';
 import { MapLegend } from './MapLegend';
 import { PlaceMarker } from './PlaceMarker';
@@ -50,6 +51,7 @@ export function MapView({
   focusPoint,
 }: MapViewProps) {
   const mapRef = useRef<L.Map | null>(null);
+  const canvasRef = useRef<HTMLDivElement>(null);
   const geo = useGeolocation();
   const [mapNotice, setMapNotice] = useState('');
 
@@ -78,8 +80,26 @@ export function MapView({
     }
   }, [geo.status, geo.coords, geo.message]);
 
+  useGSAP(
+    () => {
+      if (!canvasRef.current || !motionAllowed()) return;
+      gsap.from(
+        canvasRef.current.querySelectorAll('.map-tools, .map-legend, .map-attribution'),
+        {
+          autoAlpha: 0,
+          y: 8,
+          duration: 0.35,
+          stagger: 0.05,
+          ease: 'power2.out',
+          clearProps: 'opacity,visibility,transform',
+        },
+      );
+    },
+    { scope: canvasRef },
+  );
+
   return (
-    <div className="map-canvas">
+    <div className="map-canvas" ref={canvasRef}>
       <MapContainer
         ref={mapRef}
         center={NATAL_CENTER}
@@ -87,7 +107,8 @@ export function MapView({
         minZoom={10}
         maxZoom={19}
         scrollWheelZoom
-        zoomControl
+        zoomControl={false}
+        attributionControl={false}
       >
         <TileLayer
           url={TILE_URL}
@@ -112,7 +133,7 @@ export function MapView({
 
       <div className="map-tools">
         {loading && (
-          <span className="badge status-nao-confirmado" role="status">
+          <span className="map-notice badge status-nao-confirmado" role="status">
             Atualizando…
           </span>
         )}
@@ -133,7 +154,7 @@ export function MapView({
         </button>
         <button
           type="button"
-          className="map-tool-button map-tool-icon"
+          className={`map-tool-button map-tool-icon ${geo.status === 'loading' ? 'map-tool-active' : ''}`}
           onClick={handleLocate}
           disabled={geo.status === 'loading'}
           aria-label="Usar minha localização"
@@ -141,13 +162,46 @@ export function MapView({
         >
           <IconLocate width={22} height={22} />
         </button>
+        <div className="map-tool-group map-zoom-group" role="group" aria-label="Zoom do mapa">
+          <button
+            type="button"
+            className="map-tool-button"
+            onClick={() => mapRef.current?.zoomIn()}
+            aria-label="Aproximar mapa"
+            title="Aproximar"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            className="map-tool-button"
+            onClick={() => mapRef.current?.zoomOut()}
+            aria-label="Afastar mapa"
+            title="Afastar"
+          >
+            −
+          </button>
+        </div>
         {mapNotice && (
-          <div className={geo.status === 'denied' || geo.status === 'unavailable' ? 'error-message' : 'success-message'}>
+          <div
+            className={`map-notice ${
+              geo.status === 'denied' || geo.status === 'unavailable'
+                ? 'error-message'
+                : 'success-message'
+            }`}
+          >
             <span role="status">{mapNotice}</span>
           </div>
         )}
       </div>
+
       <MapLegend />
+
+      <div className="map-attribution">
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+          OpenStreetMap
+        </a>
+      </div>
     </div>
   );
 }

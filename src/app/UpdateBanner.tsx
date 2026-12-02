@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { Button } from '../components/ui/Button';
 
 /** Aviso de nova versão: com `registerType: 'prompt'`, a atualização é opt-in. */
 export function UpdateBanner() {
@@ -10,22 +11,12 @@ export function UpdateBanner() {
 
   return (
     <div className="update-banner" role="status" aria-live="polite">
-      <p className="font-semibold">Nova versão do Masn disponível.</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        <button
-          type="button"
-          className="btn btn-primary min-h-11 rounded-lg px-4"
-          onClick={() => void updateServiceWorker(true)}
-        >
-          Atualizar agora
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary min-h-11 rounded-lg px-4"
-          onClick={() => setDismissed(true)}
-        >
+      <p className="update-banner-title">Nova versão do Masn disponível.</p>
+      <div className="update-banner-actions">
+        <Button onClick={() => void updateServiceWorker(true)}>Atualizar agora</Button>
+        <Button variant="secondary" onClick={() => setDismissed(true)}>
           Agora não
-        </button>
+        </Button>
       </div>
     </div>
   );

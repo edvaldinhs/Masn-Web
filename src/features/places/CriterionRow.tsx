@@ -10,10 +10,12 @@ interface CriterionRowProps {
 export function CriterionRow({ criterion, catalog }: CriterionRowProps) {
   return (
     <div className="criterion-row">
-      <div>
+      <div className="criterion-main">
         <p className="criterion-label">{catalog?.label ?? criterion.key}</p>
-        {catalog?.description && <p className="text-sm text-muted">{catalog.description}</p>}
-        <p className="text-xs text-muted">Atualizado em {formatShortDate(criterion.updatedAt)}</p>
+        {catalog?.description && (
+          <p className="criterion-description">{catalog.description}</p>
+        )}
+        <p className="criterion-date">Atualizado em {formatShortDate(criterion.updatedAt)}</p>
       </div>
       <StatusBadge status={criterion.status} />
     </div>

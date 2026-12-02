@@ -13,38 +13,50 @@ export function StepReview({ submitting }: { submitting: boolean }) {
   const catalog = useCriteriaCatalog();
 
   return (
-    <section aria-labelledby="step-review-title">
-      <h2 id="step-review-title" className="text-xl font-bold">
-        4. Revise e envie
-      </h2>
-      <p className="field-hint mt-1">Confira antes de enviar. A contribuição passa por revisão.</p>
+    <section className="step-panel" aria-labelledby="step-review-title">
+      <div>
+        <h2 id="step-review-title" className="step-title">
+          4. Revise e envie
+        </h2>
+        <p className="step-lead">A contribuição passa por revisão antes de aparecer no mapa.</p>
+      </div>
 
-      <div className="review-grid mt-4">
-        <div className="info-tile">
-          <strong>Nome</strong>
-          <p>{values.name || '—'}</p>
+      <div className="review-grid">
+        <div className="review-item">
+          <span className="review-label">Nome</span>
+          <span className="review-value">{values.name || '—'}</span>
         </div>
-        <div className="info-tile">
-          <strong>Categoria</strong>
-          <p>{CATEGORY_LABELS[values.category]}</p>
+        <div className="review-item">
+          <span className="review-label">Categoria</span>
+          <span className="review-value">{CATEGORY_LABELS[values.category]}</span>
         </div>
-        <div className="info-tile">
-          <strong>Ponto</strong>
-          <p>
+        <div className="review-item">
+          <span className="review-label">Ponto</span>
+          <span className="review-value metric">
             {Number(values.lat).toFixed(5)}, {Number(values.lng).toFixed(5)}
-          </p>
+          </span>
         </div>
-        <div className="info-tile">
-          <strong>Endereço</strong>
-          <p>{formatAddress({ city: values.city, state: values.state, street: values.street, number: values.number, neighborhood: values.neighborhood, complement: values.complement, postalCode: values.postalCode })}</p>
+        <div className="review-item">
+          <span className="review-label">Endereço</span>
+          <span className="review-value">
+            {formatAddress({
+              city: values.city,
+              state: values.state,
+              street: values.street,
+              number: values.number,
+              neighborhood: values.neighborhood,
+              complement: values.complement,
+              postalCode: values.postalCode,
+            })}
+          </span>
         </div>
       </div>
 
       <div className="detail-section">
-        <h3>Critérios</h3>
-        <ul className="mt-2 space-y-2">
+        <h3 className="detail-section-title">Critérios</h3>
+        <ul className="criterion-review-list">
           {values.criteria.map((criterion) => (
-            <li key={criterion.key} className="flex flex-wrap items-center justify-between gap-2">
+            <li key={criterion.key} className="criterion-review-item">
               <span>{catalog.find((item) => item.key === criterion.key)?.label ?? criterion.key}</span>
               <StatusBadge status={criterion.status} compact />
             </li>
@@ -52,15 +64,11 @@ export function StepReview({ submitting }: { submitting: boolean }) {
         </ul>
       </div>
 
-      <div className="mt-4">
-        <TextAreaField
-          label="Observação geral (opcional)"
-          rows={3}
-          {...register('note')}
-        />
+      <div className="field-group">
+        <TextAreaField label="Observação geral (opcional)" rows={3} {...register('note')} />
       </div>
 
-      <Button type="submit" fullWidth disabled={submitting} className="mt-2">
+      <Button type="submit" fullWidth disabled={submitting}>
         {submitting ? 'Enviando…' : 'Enviar contribuição'}
       </Button>
     </section>

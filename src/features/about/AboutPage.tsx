@@ -1,46 +1,90 @@
+import { useRef } from 'react';
+import { Reveal } from '../../components/motion/Reveal';
 import { StatusBadge } from '../../components/ui/Badge';
-import { STATUS_META } from '../../lib/status';
-import { CRITERIA_FALLBACK, STATUSES } from '../../types/api';
+import { gsap, motionAllowed, useGSAP } from '../../lib/motion';
+import { CRITERIA_FALLBACK, STATUSES, type DisplayStatus } from '../../types/api';
+
+const STATUS_SUMMARY: Record<DisplayStatus, string> = {
+  possui: 'Recurso disponível e confirmado.',
+  nao_possui: 'Recurso ausente no local.',
+  nao_confirmado: 'Ainda sem informação suficiente.',
+  incerto: 'Sinais divergentes; revisar.',
+};
 
 export function AboutPage() {
+  const pageRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (!pageRef.current || !motionAllowed()) return;
+      const shapes = Array.from(pageRef.current.querySelectorAll<SVGGeometryElement>('.about-hero-mark .draw'));
+      shapes.forEach((shape) => {
+        if (!shape.getTotalLength) return;
+        const length = shape.getTotalLength();
+        gsap.set(shape, { strokeDasharray: length, strokeDashoffset: length });
+        gsap.to(shape, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.out' });
+      });
+    },
+    { scope: pageRef },
+  );
+
   return (
-    <article className="mx-auto max-w-4xl pb-10">
-      <header className="bg-brand px-4 py-8 text-white">
-        <div className="mx-auto max-w-4xl">
-          <h1 className="text-3xl font-black">Sobre o Masn</h1>
-          <p className="mt-2 max-w-2xl">
-            Um mapa colaborativo de acessibilidade para pessoas surdas em Natal/RN. Ele mostra o
-            que cada local oferece em comunicação, sinalização, mídia e acessibilidade digital.
+    <article className="about-page" ref={pageRef}>
+      <header className="about-hero">
+        <Reveal className="about-hero-copy">
+          <p className="micro">Documento · Masn</p>
+          <h1 className="page-title">Sobre o Masn</h1>
+          <p className="about-lead">
+            Mapa colaborativo de acessibilidade para pessoas surdas em Natal/RN.
           </p>
+        </Reveal>
+        <div className="about-hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" strokeWidth="1">
+            <circle className="draw" cx="60" cy="60" r="46" />
+            <circle className="draw" cx="60" cy="60" r="28" />
+            <circle cx="60" cy="60" r="3" fill="currentColor" stroke="none" />
+            <path d="M60 4v16M60 100v16M4 60h16M100 60h16" />
+            <path d="M60 34v14M60 72v14M34 60h14M72 60h14" strokeOpacity=".45" />
+          </svg>
         </div>
       </header>
 
       <section className="about-section" aria-labelledby="status-title">
-        <h2 id="status-title">O que significam os status</h2>
-        <p>
-          Usamos cor, símbolo, forma e texto — nunca apenas cor — para que a informação seja
-          compreendida por quem tem baixa visão ou daltonismo.
-        </p>
-        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {STATUSES.map((status) => (
-            <li key={status} className="info-tile flex flex-wrap items-center gap-2">
-              <StatusBadge status={status} />
-              <span className="text-sm">{STATUS_META[status].description}</span>
-            </li>
-          ))}
-        </ul>
+        <Reveal>
+          <div className="section-heading">
+            <span className="section-index">01</span>
+            <h2 id="status-title" className="section-title">
+              Status
+            </h2>
+          </div>
+          <ul className="status-grid">
+            {STATUSES.map((status) => (
+              <li key={status} className="status-tile" data-stagger>
+                <StatusBadge status={status} />
+                <span className="status-tile-text">{STATUS_SUMMARY[status]}</span>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </section>
 
       <section className="about-section" aria-labelledby="criteria-title">
-        <h2 id="criteria-title">Os 10 critérios</h2>
-        <ol className="mt-3 grid list-inside list-decimal gap-1 sm:grid-cols-2">
-          {CRITERIA_FALLBACK.map((criterion) => (
-            <li key={criterion.key} className="py-1">
-              {criterion.label}
-            </li>
-          ))}
-        </ol>
-        <p className="field-hint mt-2">A lista completa e as descrições vêm de GET /criteria.</p>
+        <Reveal>
+          <div className="section-heading">
+            <span className="section-index">02</span>
+            <h2 id="criteria-title" className="section-title">
+              10 critérios
+            </h2>
+          </div>
+          <ol className="criteria-list">
+            {CRITERIA_FALLBACK.map((criterion, index) => (
+              <li key={criterion.key} className="criteria-item" data-stagger>
+                <span className="criteria-index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="criteria-label">{criterion.label}</span>
+              </li>
+            ))}
+          </ol>
+        </Reveal>
       </section>
     </article>
   );

@@ -1,8 +1,30 @@
-import { useMemo } from 'react';
+import { useMemo, type ComponentType, type SVGProps } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import L from 'leaflet';
 import { Marker } from 'react-leaflet';
+import {
+  IconCommerce,
+  IconEducation,
+  IconHealth,
+  IconOther,
+  IconPublic,
+  IconTourism,
+  IconTransport,
+} from '../../components/ui/Icons';
 import { STATUS_META, statusForSummary } from '../../lib/status';
-import type { Place } from '../../types/api';
+import type { Category, Place } from '../../types/api';
+
+type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
+
+const CATEGORY_ICONS: Record<Category, IconComponent> = {
+  saude: IconHealth,
+  educacao: IconEducation,
+  transporte: IconTransport,
+  comercio: IconCommerce,
+  turismo: IconTourism,
+  servico_publico: IconPublic,
+  outro: IconOther,
+};
 
 interface PlaceMarkerProps {
   place: Place;
@@ -12,16 +34,18 @@ interface PlaceMarkerProps {
 export function PlaceMarker({ place, onSelect }: PlaceMarkerProps) {
   const status = statusForSummary(place.summary);
   const meta = STATUS_META[status];
-  const icon = useMemo(
-    () =>
-      L.divIcon({
-        className: 'place-marker',
-        html: `<div class="marker-bubble marker-${status}" aria-hidden="true">${meta.symbol}</div>`,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17],
-      }),
-    [meta.symbol, status],
-  );
+  const icon = useMemo(() => {
+    const CategoryIcon = CATEGORY_ICONS[place.category];
+    const glyph = renderToStaticMarkup(
+      <CategoryIcon width={18} height={18} strokeWidth={2} />,
+    );
+    return L.divIcon({
+      className: 'place-marker',
+      html: `<div class="marker-pin marker-pin-${status}" aria-hidden="true">${glyph}</div>`,
+      iconSize: [34, 34],
+      iconAnchor: [17, 17],
+    });
+  }, [place.category, status]);
 
   const [lng, lat] = place.location.coordinates;
   return (

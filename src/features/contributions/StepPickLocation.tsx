@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Button } from '../../components/ui/Button';
-import { IconLocate } from '../../components/ui/Icons';
 import { ErrorMessage, Skeleton } from '../../components/ui/Feedback';
 import { TextField } from '../../components/ui/Field';
+import { IconLocate } from '../../components/ui/Icons';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useGeolocation } from '../../hooks/useGeolocation';
 import { isValidLatLng, NATAL_BBOX, NATAL_CENTER, type LatLng } from '../../lib/geo';
@@ -10,8 +10,8 @@ import { useDraftStore } from '../../store/draft';
 import { useUiStore } from '../../store/ui';
 import { CATEGORY_LABELS, OVERALL_LABELS, type Place } from '../../types/api';
 import { useFormContext } from 'react-hook-form';
-import { usePlacesByBounds } from '../places/usePlaces';
 import { LocationPickerMap } from '../map/LocationPickerMap';
+import { usePlacesByBounds } from '../places/usePlaces';
 import {
   defaultWizardValues,
   placeToDraft,
@@ -70,19 +70,18 @@ export function StepPickLocation() {
     announce('Cadastro de novo local selecionado.');
   };
 
-  const modeClass = (active: boolean) =>
-    `mode-button min-h-11 rounded-lg px-4 py-2 ${active ? 'mode-button-active' : ''}`;
+  const modeClass = (active: boolean) => `mode-button ${active ? 'mode-button-active' : ''}`;
 
   return (
-    <section aria-labelledby="step-location-title">
-      <h2 id="step-location-title" className="text-xl font-bold">
-        1. Onde fica o local?
-      </h2>
-      <p className="field-hint mt-1">
-        Você pode atualizar um local já cadastrado ou cadastrar um novo ponto no mapa.
-      </p>
+    <section className="step-panel" aria-labelledby="step-location-title">
+      <div>
+        <h2 id="step-location-title" className="step-title">
+          1. Onde fica o local?
+        </h2>
+        <p className="step-lead">Atualize um local existente ou cadastre um novo ponto no mapa.</p>
+      </div>
 
-      <div className="mode-switch mt-3" role="group" aria-label="Tipo de contribuição">
+      <div className="mode-switch" role="group" aria-label="Tipo de contribuição">
         <button
           type="button"
           className={modeClass(mode === 'existing')}
@@ -102,12 +101,10 @@ export function StepPickLocation() {
       </div>
 
       {mode === 'existing' && (
-        <div className="existing-picker mt-4">
-          <h3 className="font-bold">Locais cadastrados em Natal</h3>
-          <p className="field-hint mt-1">
-            Selecione o estabelecimento para preencher os dados e corrigir os critérios.
-          </p>
-          <div className="mt-2">
+        <div className="existing-picker">
+          <h3 className="existing-picker-title">Locais cadastrados em Natal</h3>
+          <p className="field-hint">Selecione o estabelecimento para corrigir os dados.</p>
+          <div className="field-group">
             <TextField
               label="Buscar local existente"
               type="search"
@@ -116,35 +113,31 @@ export function StepPickLocation() {
               onChange={(event) => setSearch(event.target.value)}
             />
             {search !== debouncedSearch && (
-              <p className="field-hint mt-1" role="status">
+              <p className="field-hint" role="status">
                 Buscando…
               </p>
             )}
           </div>
           {formState.errors.placeId && (
-            <div className="mt-2">
+            <div className="step-error">
               <ErrorMessage>{formState.errors.placeId.message}</ErrorMessage>
             </div>
           )}
-          {existing.isLoading && (
-            <div className="mt-3">
-              <Skeleton label="Carregando locais cadastrados…" />
-            </div>
-          )}
+          {existing.isLoading && <Skeleton label="Carregando locais cadastrados…" />}
           {existing.isError && (
-            <div className="mt-3">
+            <div className="step-error">
               <ErrorMessage>
                 Não foi possível carregar os locais. Você ainda pode cadastrar um novo.
               </ErrorMessage>
             </div>
           )}
           {!existing.isLoading && filtered.length === 0 && (
-            <p className="field-hint mt-3" role="status">
-              Nenhum local encontrado com esse filtro. Tente outro nome ou cadastre um novo local.
+            <p className="field-hint" role="status">
+              Nenhum local encontrado. Tente outro nome ou cadastre um novo local.
             </p>
           )}
           {filtered.length > 0 && (
-            <ul className="existing-list mt-3">
+            <ul className="existing-list">
               {filtered.map((place) => (
                 <li key={place.id}>
                   <button
@@ -153,12 +146,12 @@ export function StepPickLocation() {
                     aria-pressed={selectedId === place.id}
                     onClick={() => selectExisting(place)}
                   >
-                    <strong className="block">{place.name}</strong>
-                    <span className="text-sm text-muted">
+                    <strong className="existing-name">{place.name}</strong>
+                    <span className="existing-meta">
                       {CATEGORY_LABELS[place.category]}
                       {place.address.neighborhood ? ` · ${place.address.neighborhood}` : ''}
                     </span>
-                    <span className="ml-2 text-sm">{OVERALL_LABELS[place.summary.overall]}</span>
+                    <span className="existing-overall">{OVERALL_LABELS[place.summary.overall]}</span>
                   </button>
                 </li>
               ))}
@@ -167,7 +160,6 @@ export function StepPickLocation() {
           {existing.hasNextPage && (
             <Button
               variant="secondary"
-              className="mt-3"
               onClick={() => void existing.fetchNextPage()}
               disabled={existing.isFetchingNextPage}
             >
@@ -175,22 +167,22 @@ export function StepPickLocation() {
             </Button>
           )}
           {selectedId && (
-            <p className="field-hint mt-2" role="status">
-              Local selecionado. Revise os dados nas próximas etapas antes de enviar.
+            <p className="field-hint" role="status">
+              Local selecionado. Revise os dados nas próximas etapas.
             </p>
           )}
         </div>
       )}
 
-      <h3 className="mt-5 font-bold">Ponto no mapa</h3>
-      <p className="field-hint mt-1">
-        Clique no mapa, arraste o marcador ou digite as coordenadas. Depois de selecionar um local
-        existente, você pode ajustar o ponto se ele estiver incorreto.
-      </p>
-      <div className="mt-3">
+      <div className="field-group">
+        <h3 className="existing-picker-title">Ponto no mapa</h3>
+        <p className="field-hint">
+          Clique no mapa, arraste o marcador ou informe as coordenadas.
+        </p>
         <LocationPickerMap position={position} onPick={pick} />
       </div>
-      <div className="coordinate-row mt-4">
+
+      <div className="coordinate-row">
         <TextField
           label="Latitude"
           type="number"
@@ -208,24 +200,26 @@ export function StepPickLocation() {
           {...register('lng', { valueAsNumber: true })}
         />
       </div>
-      <Button
-        variant="secondary"
-        className="px-0"
-        onClick={() => geo.request()}
-        disabled={geo.status === 'loading'}
-        aria-label="Usar minha localização"
-        title="Usar minha localização"
-      >
-        <IconLocate width={22} height={22} />
-      </Button>
+
+      <div className="location-actions">
+        <Button
+          variant="secondary"
+          onClick={() => geo.request()}
+          disabled={geo.status === 'loading'}
+        >
+          <IconLocate width={20} height={20} />
+          Usar minha localização
+        </Button>
+      </div>
+
       {geo.status === 'success' && geo.coords && (
-        <p className="mt-2 text-sm" role="status">
+        <p className="location-hint" role="status">
           Localização obtida: {geo.coords.lat.toFixed(5)}, {geo.coords.lng.toFixed(5)}. Toque no
           mapa para confirmar o ponto.
         </p>
       )}
       {(geo.status === 'denied' || geo.status === 'unavailable') && (
-        <div className="mt-2">
+        <div className="step-error">
           <ErrorMessage>{geo.message}</ErrorMessage>
         </div>
       )}

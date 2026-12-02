@@ -16,34 +16,35 @@ export function StepCriteria() {
   });
 
   return (
-    <section aria-labelledby="step-criteria-title">
-      <h2 id="step-criteria-title" className="text-xl font-bold">
-        3. Critérios de acessibilidade
-      </h2>
-      <p className="field-hint mt-1">
-        Marque como cada item funciona no local. Se não souber, escolha “Não confirmado”.
-        “Incerto” não é uma opção: ele aparece no resumo quando “possui” e “não possui” ficam
-        próximos.
-      </p>
+    <section className="step-panel" aria-labelledby="step-criteria-title">
+      <div>
+        <h2 id="step-criteria-title" className="step-title">
+          3. Critérios de acessibilidade
+        </h2>
+        <p className="step-lead">
+          Marque como cada item funciona. Sem informação? Use “Não confirmado”.
+        </p>
+      </div>
+
       {formState.errors.criteria && (
-        <div className="mt-2">
+        <div className="step-error">
           <ErrorMessage>Confira todos os critérios antes de continuar.</ErrorMessage>
         </div>
       )}
       {error && (
-        <div className="mt-2">
+        <div className="step-error">
           <ErrorMessage>{error}</ErrorMessage>
         </div>
       )}
 
-      <div className="criteria-grid mt-4">
+      <div className="criteria-grid">
         {criteria.map((criterion, index) => {
           const info = catalog.find((item) => item.key === criterion.key);
           const label = info?.label ?? criterion.key;
           return (
             <fieldset key={criterion.key} className="criterion-card">
-              <legend className="font-bold">{label}</legend>
-              {info?.description && <p className="text-sm text-muted">{info.description}</p>}
+              <legend className="criterion-legend">{label}</legend>
+              {info?.description && <p className="criterion-help">{info.description}</p>}
               <div className="status-options">
                 {CONTRIBUTION_STATUSES.map((status) => {
                   const meta = STATUS_META[status];
@@ -64,13 +65,13 @@ export function StepCriteria() {
                   );
                 })}
               </div>
-              <div className="mt-3">
+              <div className="criterion-extra">
                 <TextField
                   label={`Observação para ${label} (opcional)`}
                   {...register(`criteria.${index}.note`)}
                 />
                 <label className="field-label" htmlFor={`evidence-${criterion.key}`}>
-                  Foto-evidência para {label} (opcional, até 5 MB)
+                  Foto-evidência (opcional, até 5 MB)
                 </label>
                 <input
                   id={`evidence-${criterion.key}`}
@@ -80,12 +81,12 @@ export function StepCriteria() {
                   onChange={(event) => void upload(index, event.target.files?.[0])}
                 />
                 {uploading === index && (
-                  <p className="field-hint mt-1" role="status">
+                  <p className="field-hint" role="status">
                     Enviando imagem…
                   </p>
                 )}
                 {criterion.evidenceKey && (
-                  <p className="field-hint mt-1" role="status">
+                  <p className="field-hint" role="status">
                     Foto anexada ✓
                   </p>
                 )}
