@@ -313,3 +313,201 @@
   font-weight: 600;
   letter-spacing: -0.02em;
 }
+
+/* ---------- Moderação ---------- */
+.moderation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.moderation-queue {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.moderation-list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moderation-card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: var(--line) solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-surface);
+}
+
+.moderation-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.moderation-card-title {
+  font-size: var(--text-title);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.moderation-criteria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.moderation-criterion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+.moderation-criterion strong {
+  color: var(--color-ink);
+}
+
+.status-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border: var(--line) solid var(--color-border);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.status-dot.status-possui {
+  background: var(--color-ink);
+}
+
+.status-dot.status-nao-confirmado {
+  background: var(--color-border);
+}
+
+.moderation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.moderation-reject {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 420px;
+}
+
+.moderation-reject-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.submission-reason {
+  padding: 6px 10px;
+  border-left: 2px solid var(--color-border);
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+}
+
+.submission-link {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ---------- Documentos legais ---------- */
+.legal-page {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.legal-updated {
+  margin-top: var(--space-2);
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.legal-section {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: var(--line) solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-surface);
+}
+
+.legal-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.legal-list li {
+  line-height: 1.5;
+}
+
+.legal-links {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legal-links a {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ---------- Rodapé ---------- */
+.site-footer {
+  border-top: var(--line) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.site-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-4);
+}
+
+.site-footer-brand {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: 0.8125rem;
+}
+
+.site-footer-links a {
+  text-decoration: underline;
+}
+
+@include m.until(m.$bp-sm) {
+  .site-footer {
+    padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  }
+}

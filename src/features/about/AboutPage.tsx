@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { Link } from 'react-router';
 import { Reveal } from '../../components/motion/Reveal';
 import { StatusBadge } from '../../components/ui/Badge';
 import { gsap, motionAllowed, useGSAP } from '../../lib/motion';
@@ -84,6 +85,28 @@ export function AboutPage() {
               </li>
             ))}
           </ol>
+        </Reveal>
+      </section>
+
+      <section className="about-section" aria-labelledby="docs-title">
+        <Reveal>
+          <div className="section-heading">
+            <span className="section-index">03</span>
+            <h2 id="docs-title" className="section-title">
+              Documentos
+            </h2>
+          </div>
+          <ul className="legal-links">
+            <li>
+              <Link to="/privacidade">Política de Privacidade</Link>
+            </li>
+            <li>
+              <Link to="/termos">Termos de Uso</Link>
+            </li>
+            <li>
+              <Link to="/acessibilidade">Declaração de Acessibilidade</Link>
+            </li>
+          </ul>
         </Reveal>
       </section>
     </article>

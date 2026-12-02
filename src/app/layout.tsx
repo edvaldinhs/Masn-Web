@@ -6,6 +6,7 @@ import { FilterBar } from '../features/places/FilterBar';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { gsap, motionAllowed, useGSAP } from '../lib/motion';
 import { useUiStore } from '../store/ui';
+import { Footer } from './Footer';
 import { UpdateBanner } from './UpdateBanner';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -114,6 +115,7 @@ export function AppLayout() {
           <Outlet />
         </Suspense>
       </main>
+      <Footer />
       <BottomNav />
       <LiveRegion message={announcement} />
     </>

@@ -185,7 +185,7 @@ export function MapPage() {
           />
           {!isDesktop && (
             <div className="map-overlay">
-              <FilterBar resultCount={places.length} />
+              <FilterBar />
             </div>
           )}
         </div>

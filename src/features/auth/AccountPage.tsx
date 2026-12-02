@@ -5,18 +5,33 @@ import { Button } from '../../components/ui/Button';
 import { ErrorMessage, LiveRegion, Skeleton, SuccessMessage } from '../../components/ui/Feedback';
 import { api, apiErrorMessage } from '../../lib/apiClient';
 import { formatShortDate } from '../../lib/format';
-import { useDraftStore } from '../../store/draft';
 import { useUiStore } from '../../store/ui';
 import { AuthButtons } from './AuthButtons';
 import { useAuth } from './useAuth';
+import { useMyContributions } from './useMyContributions';
+
+const CONTRIBUTION_STATUS_LABELS = {
+  pending: 'Em análise',
+  approved: 'Aprovada',
+  rejected: 'Rejeitada',
+} as const;
+
+const CONTRIBUTION_TYPE_LABELS = {
+  new_place: 'Novo local',
+  update_criteria: 'Atualização de critérios',
+  correction: 'Correção',
+} as const;
 
 export function AccountPage() {
   const { user, status, isAuthenticated, signOut } = useAuth();
-  const submissions = useDraftStore((state) => state.submissions);
+  const myContributions = useMyContributions(isAuthenticated);
+  const contributions = myContributions.data?.data ?? [];
   const announce = useUiStore((state) => state.announce);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState('');
+  const [exportError, setExportError] = useState('');
   const [message, setMessage] = useState('');
   const cancelRef = useRef<HTMLButtonElement>(null);
 
@@ -65,6 +80,27 @@ export function AccountPage() {
     }
   };
 
+  const handleExport = async () => {
+    setExporting(true);
+    setExportError('');
+    try {
+      const data = await api.get<unknown>('/me/export');
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'masn-dados.json';
+      link.click();
+      URL.revokeObjectURL(url);
+      setMessage('Exportação de dados iniciada.');
+      announce('Exportação de dados iniciada.');
+    } catch (exportFailure) {
+      setExportError(apiErrorMessage(exportFailure, 'Não foi possível exportar os dados.'));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="page page--narrow account-page">
       <LiveRegion message={message} />
@@ -103,27 +139,103 @@ export function AccountPage() {
           <h2 id="contrib-title" className="account-panel-title">
             Contribuições
           </h2>
-          <p className="submission-count" role="status">
-            {submissions.length}
-          </p>
-          <p className="submission-caption">enviadas neste dispositivo</p>
-          {submissions.length > 0 && (
-            <ul className="submission-list">
-              {submissions.slice(0, 10).map((submission) => (
-                <li key={submission.id} className="submission-item">
-                  <strong>{submission.name}</strong>
-                  <p className="submission-meta">
-                    {submission.status} · {formatShortDate(submission.createdAt)}
-                  </p>
-                </li>
-              ))}
-            </ul>
+          {myContributions.isPending ? (
+            <Skeleton label="Carregando contribuições…" />
+          ) : myContributions.isError ? (
+            <ErrorMessage>Não foi possível carregar suas contribuições.</ErrorMessage>
+          ) : (
+            <>
+              <p className="submission-count" role="status">
+                {myContributions.data?.meta.total ?? 0}
+              </p>
+              <p className="submission-caption">enviadas por você</p>
+              {contributions.length > 0 ? (
+                <ul className="submission-list">
+                  {contributions.map((contribution) => {
+                    const name =
+                      contribution.preview.name ?? contribution.place?.name ?? 'Contribuição';
+                    return (
+                      <li key={contribution.id} className="submission-item">
+                        <strong>{name}</strong>
+                        <p className="submission-meta">
+                          {CONTRIBUTION_STATUS_LABELS[contribution.status]} ·{' '}
+                          {CONTRIBUTION_TYPE_LABELS[contribution.type]} ·{' '}
+                          {formatShortDate(contribution.createdAt)}
+                        </p>
+                        {contribution.status === 'rejected' &&
+                          contribution.moderation?.reason && (
+                            <p className="submission-reason">
+                              Motivo: {contribution.moderation.reason}
+                            </p>
+                          )}
+                        {contribution.placeId && (
+                          <Link to={`/local/${contribution.placeId}`} className="submission-link">
+                            Ver local
+                          </Link>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="submission-caption">Nenhuma contribuição enviada ainda.</p>
+              )}
+              {myContributions.hasNextPage && (
+                <div className="account-actions">
+                  <Button
+                    variant="secondary"
+                    onClick={() => void myContributions.fetchNextPage()}
+                    disabled={myContributions.isFetchingNextPage}
+                  >
+                    {myContributions.isFetchingNextPage ? 'Carregando…' : 'Carregar mais'}
+                  </Button>
+                </div>
+              )}
+            </>
           )}
           <div className="account-actions">
             <Link to="/contribuir" className="btn btn-secondary">
               Fazer nova contribuição
             </Link>
           </div>
+        </section>
+
+        {(user?.role === 'moderator' || user?.role === 'admin') && (
+          <section className="account-panel" aria-labelledby="mod-title" data-stagger>
+            <h2 id="mod-title" className="account-panel-title">
+              Moderação
+            </h2>
+            <p className="account-note">Revise e aprove as contribuições enviadas pela comunidade.</p>
+            <div className="account-actions">
+              <Link to="/moderacao" className="btn btn-secondary">
+                Abrir fila de contribuições
+              </Link>
+            </div>
+          </section>
+        )}
+
+        <section className="account-panel" aria-labelledby="privacy-title" data-stagger>
+          <h2 id="privacy-title" className="account-panel-title">
+            Privacidade e dados
+          </h2>
+          <p className="account-note">
+            Exporte seus dados ou consulte como suas informações são tratadas.
+          </p>
+          <div className="account-actions">
+            <Button variant="secondary" onClick={() => void handleExport()} disabled={exporting}>
+              {exporting ? 'Exportando…' : 'Exportar meus dados'}
+            </Button>
+            <Link to="/privacidade" className="btn btn-secondary">
+              Privacidade
+            </Link>
+            <Link to="/termos" className="btn btn-secondary">
+              Termos
+            </Link>
+            <Link to="/acessibilidade" className="btn btn-secondary">
+              Acessibilidade
+            </Link>
+          </div>
+          {exportError && <ErrorMessage>{exportError}</ErrorMessage>}
         </section>
 
         <section className="account-panel" aria-labelledby="danger-title" data-stagger>

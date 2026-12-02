@@ -3,13 +3,12 @@ import { useDebounce } from '../../hooks/useDebounce';
 import { useUiStore } from '../../store/ui';
 
 /** Busca textual por nome do local. Os filtros de categoria/situação ficam na aba de locais. */
-export function FilterBar({ resultCount }: { resultCount?: number }) {
+export function FilterBar() {
   const q = useUiStore((state) => state.q);
   const setQ = useUiStore((state) => state.setQ);
   const setListOpen = useUiStore((state) => state.setListOpen);
   const [text, setText] = useState(q);
   const debouncedText = useDebounce(text, 300);
-  const searching = text !== q;
 
   useEffect(() => setText(q), [q]);
   useEffect(() => {

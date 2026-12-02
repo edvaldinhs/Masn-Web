@@ -157,3 +157,25 @@ export const contributionResponse = {
   createdAt: UPDATED_AT,
   preview: { name: 'Centro Cultural', category: 'outro' as const, criteria: [] },
 };
+
+export const pendingContribution = {
+  id: 'contrib-pending-1',
+  type: 'new_place' as const,
+  status: 'pending' as const,
+  createdAt: UPDATED_AT,
+  preview: {
+    name: 'Centro Cultural',
+    category: 'outro' as const,
+    criteria: [
+      { key: 'libras_interpreter', status: 'possui' as const },
+      { key: 'visual_alerts', status: 'nao_possui' as const },
+    ],
+  },
+};
+
+export const rejectedContribution = {
+  ...pendingContribution,
+  id: 'contrib-rejected-1',
+  status: 'rejected' as const,
+  moderation: { reason: 'Faltou evidência', decidedAt: UPDATED_AT },
+};

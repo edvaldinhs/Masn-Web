@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { Button } from '../../components/ui/Button';
 import { ErrorMessage, LiveRegion, Skeleton, SuccessMessage } from '../../components/ui/Feedback';
 import { api, apiErrorMessage } from '../../lib/apiClient';
 import { parseLatLng } from '../../lib/geo';
 import { gsap, motionAllowed, useGSAP } from '../../lib/motion';
+import { queryKeys } from '../../lib/queryKeys';
 import { useDraftStore } from '../../store/draft';
 import { useUiStore } from '../../store/ui';
 import type { Contribution } from '../../types/api';
@@ -60,8 +62,8 @@ export function ContributionWizard() {
   const patchDraft = useDraftStore((state) => state.patchDraft);
   const setStep = useDraftStore((state) => state.setStep);
   const clearDraft = useDraftStore((state) => state.clearDraft);
-  const recordSubmission = useDraftStore((state) => state.recordSubmission);
   const announce = useUiStore((state) => state.announce);
+  const queryClient = useQueryClient();
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -165,13 +167,7 @@ export function ContributionWizard() {
         : await api.post<{ data: Contribution; message?: string }>('/places', toPlaceInput(values));
       const message = response.message ?? 'Contribuição registrada.';
       setSuccess({ message, id: response.data.id });
-      recordSubmission({
-        id: response.data.id,
-        name: values.name,
-        createdAt: new Date().toISOString(),
-        status: response.data.status,
-        placeId: response.data.placeId,
-      });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.myContributions });
       clearDraft();
       announce(`Enviado para revisão. ${message}`);
     } catch (error) {
