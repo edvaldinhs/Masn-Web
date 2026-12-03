@@ -29,7 +29,7 @@ afterEach(() => {
   useUiStore.getState().setMapClick(null);
   useUiStore.getState().setListOpen(false);
   useUiStore.getState().announce('');
-  useDraftStore.setState({ draft: null, step: 0, editingId: undefined, submissions: [] });
+  useDraftStore.setState({ draft: null, step: 0, editingId: undefined });
 });
 
 afterAll(() => {

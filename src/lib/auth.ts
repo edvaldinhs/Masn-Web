@@ -53,13 +53,19 @@ export function loadGoogleIdentityServices(): Promise<boolean> {
   if (scriptPromise) return scriptPromise;
 
   scriptPromise = new Promise<boolean>((resolve) => {
-    const existing = document.querySelector<HTMLScriptElement>(`script[src="${GIS_SCRIPT_URL}"]`);
-    const script = existing ?? document.createElement('script');
+    // Uma tentativa anterior pode ter deixado um <script> que já disparou erro;
+    // ele nunca voltará a emitir load/error, então sempre começamos com um novo.
+    document
+      .querySelectorAll<HTMLScriptElement>(`script[src="${GIS_SCRIPT_URL}"]`)
+      .forEach((element) => element.remove());
+
+    const script = document.createElement('script');
     let settled = false;
     const finish = (ok: boolean) => {
       if (settled) return;
       settled = true;
-      if (!ok) scriptPromise = null;
+      scriptPromise = null;
+      if (!ok) script.remove();
       resolve(ok);
     };
     const timer = window.setTimeout(() => finish(false), 12_000);
@@ -71,12 +77,10 @@ export function loadGoogleIdentityServices(): Promise<boolean> {
       window.clearTimeout(timer);
       finish(false);
     });
-    if (!existing) {
-      script.src = GIS_SCRIPT_URL;
-      script.async = true;
-      script.defer = true;
-      document.head.appendChild(script);
-    }
+    script.src = GIS_SCRIPT_URL;
+    script.async = true;
+    script.defer = true;
+    document.head.appendChild(script);
   });
   return scriptPromise;
 }
@@ -103,6 +107,8 @@ export async function setupGoogleButton(
     locale: 'pt-BR',
     ux_mode: 'popup',
   });
+  // StrictMode/retry pode chamar o setup mais de uma vez; não duplicar o botão oficial.
+  container.replaceChildren();
   window.google.accounts.id.renderButton(container, {
     theme: 'outline',
     size: 'large',

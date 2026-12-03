@@ -352,7 +352,7 @@ const server = http.createServer(async (request, response) => {
 
     if (pathname === '/api/v1/me' && method === 'GET') {
       if (!requireSession(request, response)) return;
-      send(request, response, 200, { data: { user } });
+      send(request, response, 200, { data: user });
       return;
     }
 

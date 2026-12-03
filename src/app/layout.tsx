@@ -6,16 +6,21 @@ import { FilterBar } from '../features/places/FilterBar';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { gsap, motionAllowed, useGSAP } from '../lib/motion';
 import { useUiStore } from '../store/ui';
+import { Footer } from './Footer';
 import { UpdateBanner } from './UpdateBanner';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `nav-link ${isActive ? 'nav-link-active' : ''}`;
 
+function isMapPath(pathname: string): boolean {
+  return pathname === '/' || pathname.startsWith('/local/');
+}
+
 export function Header() {
   const headerRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
-  const onMap = pathname === '/' || pathname.startsWith('/local/');
+  const onMap = isMapPath(pathname);
 
   useGSAP(
     () => {
@@ -96,6 +101,8 @@ export function Header() {
 
 export function AppLayout() {
   const announcement = useUiStore((state) => state.announcement);
+  const { pathname } = useLocation();
+  const onMap = isMapPath(pathname);
   return (
     <>
       <a href="#conteudo" className="skip-link">
@@ -114,6 +121,7 @@ export function AppLayout() {
           <Outlet />
         </Suspense>
       </main>
+      {!onMap && <Footer />}
       <BottomNav />
       <LiveRegion message={announcement} />
     </>

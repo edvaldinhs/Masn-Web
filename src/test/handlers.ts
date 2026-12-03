@@ -1,6 +1,13 @@
 import { http, HttpResponse } from 'msw';
 import { CRITERIA_FALLBACK, type Category, type Overall } from '../types/api';
-import { contributionResponse, demoUser, places, presignLocal } from './fixtures';
+import {
+  UPDATED_AT,
+  contributionResponse,
+  demoUser,
+  places,
+  presignLocal,
+  rejectedContribution,
+} from './fixtures';
 
 export interface CapturedRequest {
   method: string;
@@ -82,8 +89,14 @@ export const handlers = [
 
   http.post('*/api/v1/auth/refresh', () => HttpResponse.json({ data: { user: demoUser } })),
   http.post('*/api/v1/auth/google', async ({ request }) => {
-    const body = await request.json();
+    const body = (await request.json()) as { idToken?: unknown };
     logRequest(request, body);
+    if (typeof body?.idToken !== 'string' || body.idToken.trim().length === 0) {
+      return HttpResponse.json(
+        { error: { code: 'VALIDATION_ERROR', message: 'idToken é obrigatório.' } },
+        { status: 400 },
+      );
+    }
     return HttpResponse.json({ data: { user: demoUser } });
   }),
   http.post('*/api/v1/auth/dev', async ({ request }) => {
@@ -92,13 +105,34 @@ export const handlers = [
     return HttpResponse.json({ data: { user: demoUser } });
   }),
   http.post('*/api/v1/auth/logout', () => HttpResponse.json({ message: 'Sessão encerrada.' })),
-  http.get('*/api/v1/me', () => HttpResponse.json({ data: { user: demoUser } })),
+  http.get('*/api/v1/me', () => HttpResponse.json({ data: demoUser })),
+  http.get('*/api/v1/me/contributions', () =>
+    HttpResponse.json({ data: [], meta: { page: 1, limit: 20, total: 0, hasMore: false } }),
+  ),
+  http.get('*/api/v1/me/export', () =>
+    HttpResponse.json({ data: { user: demoUser, contributions: [], exportedAt: UPDATED_AT } }),
+  ),
   http.patch('*/api/v1/me/consent', async ({ request }) => {
     const body = await request.json();
     logRequest(request, body);
     return HttpResponse.json({ data: { accepted: true } });
   }),
   http.delete('*/api/v1/me', () => HttpResponse.json({ message: 'Conta excluída.' })),
+
+  http.get('*/api/v1/moderation/contributions', ({ request }) => {
+    logRequest(request, undefined);
+    return HttpResponse.json({ data: [], meta: { page: 1, limit: 20, total: 0, hasMore: false } });
+  }),
+  http.post('*/api/v1/moderation/:id/approve', async ({ request, params }) => {
+    const body = await request.json().catch(() => undefined);
+    logRequest(request, body);
+    return HttpResponse.json({ data: { id: params.id, name: 'Local aprovado' } });
+  }),
+  http.post('*/api/v1/moderation/:id/reject', async ({ request, params }) => {
+    const body = await request.json();
+    logRequest(request, body);
+    return HttpResponse.json({ data: { ...rejectedContribution, id: params.id } });
+  }),
 
   http.post('*/api/v1/uploads/presign', async ({ request }) => {
     const body = await request.json();

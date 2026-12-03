@@ -3,14 +3,6 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { NATAL_CENTER } from '../lib/geo';
 import type { PlaceInput } from '../types/api';
 
-export interface LocalContribution {
-  id: string;
-  name: string;
-  createdAt: string;
-  status: string;
-  placeId?: string;
-}
-
 export function createEmptyDraft(): Partial<PlaceInput> {
   return {
     name: '',
@@ -28,13 +20,11 @@ interface DraftState {
   draft: Partial<PlaceInput> | null;
   step: number;
   editingId?: string;
-  submissions: LocalContribution[];
   initDraft: (initial?: Partial<PlaceInput>, editingId?: string) => void;
   patchDraft: (patch: Partial<PlaceInput>) => void;
   setStep: (step: number) => void;
   setEditingId: (editingId?: string) => void;
   clearDraft: () => void;
-  recordSubmission: (submission: LocalContribution) => void;
 }
 
 export const useDraftStore = create<DraftState>()(
@@ -43,7 +33,6 @@ export const useDraftStore = create<DraftState>()(
       draft: null,
       step: 0,
       editingId: undefined,
-      submissions: [],
       initDraft: (initial, editingId) =>
         set((state) => ({
           draft: initial
@@ -56,8 +45,6 @@ export const useDraftStore = create<DraftState>()(
       setStep: (step) => set({ step: Math.max(0, Math.min(3, step)) }),
       setEditingId: (editingId) => set({ editingId }),
       clearDraft: () => set({ draft: null, step: 0, editingId: undefined }),
-      recordSubmission: (submission) =>
-        set((state) => ({ submissions: [submission, ...state.submissions].slice(0, 50) })),
     }),
     {
       name: 'masn-contribution-draft',
@@ -66,7 +53,6 @@ export const useDraftStore = create<DraftState>()(
         draft: state.draft,
         step: state.step,
         editingId: state.editingId,
-        submissions: state.submissions,
       }),
     },
   ),

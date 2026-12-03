@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { Button } from '../../components/ui/Button';
 import { ErrorMessage } from '../../components/ui/Feedback';
 import { DEV_AUTH_ENABLED } from '../../lib/env';
@@ -38,6 +39,10 @@ export function AuthButtons() {
         </>
       )}
       {error && <ErrorMessage>{error}</ErrorMessage>}
+      <p className="auth-hint">
+        Ao entrar, você concorda com os <Link to="/termos">Termos de Uso</Link> e a{' '}
+        <Link to="/privacidade">Política de Privacidade</Link>.
+      </p>
     </div>
   );
 }

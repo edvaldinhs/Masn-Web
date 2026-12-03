@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="masn-inverse-title masn-inverse-desc">
+  <title id="masn-inverse-title">Masn</title>
+  <desc id="masn-inverse-desc">Versão invertida do marcador de mapa com monograma M.</desc>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="#0c0c0c" stroke="#f2f2ee" stroke-width="2"/>
+  <g fill="none" stroke="#f2f2ee" stroke-width="2.5" stroke-linecap="square">
+    <path d="M64 10v8M64 113v5M18 53h8M102 53h8"/>
+  </g>
+  <path d="M64 18C44.67 18 29 33.67 29 53C29 78.5 64 107 64 107C64 107 99 78.5 99 53C99 33.67 83.33 18 64 18Z" fill="none" stroke="#f2f2ee" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M47 69V40L64 58L81 40V69" fill="none" stroke="#f2f2ee" stroke-width="4" stroke-linecap="square" stroke-linejoin="round"/>
+</svg>

@@ -38,6 +38,37 @@ describe('apiClient', () => {
     expect(second.data.name).toBe('Hospital Municipal');
   });
 
+  it('não renova a sessão quando o login do Google falha', async () => {
+    let googleCalls = 0;
+    let refreshCalls = 0;
+    server.use(
+      http.post('*/api/v1/auth/google', () => {
+        googleCalls += 1;
+        return HttpResponse.json(
+          {
+            error: {
+              code: 'UNAUTHORIZED',
+              message: 'Token Google inválido ou expirado',
+              requestId: 'req-google',
+            },
+          },
+          { status: 401 },
+        );
+      }),
+      http.post('*/api/v1/auth/refresh', () => {
+        refreshCalls += 1;
+        return HttpResponse.json({ data: { user: demoUser } });
+      }),
+    );
+
+    await expect(api.post('/auth/google', { idToken: 'invalido' })).rejects.toMatchObject({
+      status: 401,
+      code: 'UNAUTHORIZED',
+    });
+    expect(googleCalls).toBe(1);
+    expect(refreshCalls).toBe(0);
+  });
+
   it('envia o token CSRF do cookie em mutações', async () => {
     await api.post('/places', { name: 'Teste' });
     const request = requestLog.find(

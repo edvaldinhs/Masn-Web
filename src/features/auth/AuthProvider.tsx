@@ -24,6 +24,10 @@ interface SessionResponse {
   data: { user: User };
 }
 
+interface ProfileResponse {
+  data: User;
+}
+
 const CONSENT_VERSION = '2026-11-28';
 
 /** Consentimento é auxiliar: falha não invalida a sessão recém-criada. */
@@ -46,8 +50,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const response = await api.get<SessionResponse>('/me');
-      setUser(response.data.user);
+      const response = await api.get<ProfileResponse>('/me');
+      setUser(response.data);
       setStatus('authenticated');
     } catch {
       setUser(null);

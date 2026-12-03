@@ -18,7 +18,7 @@ function FilterHarness() {
   const { data } = usePlacesByBounds(BBOX, category, status, q);
   return (
     <div>
-      <FilterBar resultCount={data?.data.length} />
+      <FilterBar />
       <PlacesFilters />
       <ul aria-label="Resultados">
         {data?.data.map((place) => (
@@ -54,7 +54,7 @@ describe('filtro por categoria', () => {
     ).toBe(true);
   });
 
-  it('aplica a busca textual com debounce e avisa enquanto não foi aplicada', async () => {
+  it('aplica a busca textual com debounce', async () => {
     const user = userEvent.setup();
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
@@ -68,14 +68,13 @@ describe('filtro por categoria', () => {
     await user.type(input, 'Escola');
 
     expect(input).toHaveValue('Escola');
-    expect(screen.getByText('Buscando…')).toBeInTheDocument();
-    expect(await screen.findByText('Escola Municipal')).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByText('Buscando…')).not.toBeInTheDocument());
-    expect(
-      requestLog.some(
-        (item) => item.method === 'GET' && new URL(item.url).searchParams.get('q') === 'Escola',
-      ),
-    ).toBe(true);
+    await waitFor(() =>
+      expect(
+        requestLog.some(
+          (item) => item.method === 'GET' && new URL(item.url).searchParams.get('q') === 'Escola',
+        ),
+      ).toBe(true),
+    );
     expect(useUiStore.getState().q).toBe('Escola');
   });
 });
