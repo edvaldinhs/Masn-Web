@@ -67,7 +67,11 @@ export function ContributionWizard() {
 
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [success, setSuccess] = useState<{ message: string; id: string } | null>(null);
+  const [success, setSuccess] = useState<{
+    message: string;
+    id: string;
+    status: Contribution['status'];
+  } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const initialDraft = draft
@@ -166,10 +170,11 @@ export function ContributionWizard() {
           )
         : await api.post<{ data: Contribution; message?: string }>('/places', toPlaceInput(values));
       const message = response.message ?? 'Contribuição registrada.';
-      setSuccess({ message, id: response.data.id });
+      const approved = response.data.status === 'approved';
+      setSuccess({ message, id: response.data.id, status: response.data.status });
       void queryClient.invalidateQueries({ queryKey: queryKeys.myContributions });
       clearDraft();
-      announce(`Enviado para revisão. ${message}`);
+      announce(approved ? `Publicado. ${message}` : `Enviado para revisão. ${message}`);
     } catch (error) {
       setSubmitError(apiErrorMessage(error, 'Não foi possível enviar. Tente novamente.'));
       announce('Falha ao enviar a contribuição.');
@@ -183,7 +188,9 @@ export function ContributionWizard() {
       <WizardPage>
         <div className="wizard-card wizard-success">
           <SuccessMessage>
-            <h2 className="wizard-success-title">Enviado para revisão</h2>
+            <h2 className="wizard-success-title">
+              {success.status === 'approved' ? 'Contribuição publicada' : 'Enviado para revisão'}
+            </h2>
             <p>{success.message}</p>
             <p className="wizard-success-protocol">Protocolo: {success.id}</p>
           </SuccessMessage>
