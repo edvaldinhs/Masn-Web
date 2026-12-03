@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 
 const CONTACT_EMAIL = 'edvaldo.s.dimap@gmail.com';
 
-/** Rodapé com documentos legais e contato, presente em todas as rotas. */
+/** Rodapé com documentos legais e contato, presente fora das rotas de mapa. */
 export function Footer() {
   return (
     <footer className="site-footer">

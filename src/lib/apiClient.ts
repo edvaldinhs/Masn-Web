@@ -55,6 +55,13 @@ export function apiUrl(path: string): string {
 
 const MUTATION_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const MUTATIONS_WITH_BODY = new Set(['POST', 'PUT', 'PATCH']);
+/** Rotas de sessão: um 401 aqui é falha de credencial, não sessão expirada. */
+const NO_REFRESH_PATHS = new Set([
+  '/auth/refresh',
+  '/auth/google',
+  '/auth/dev',
+  '/auth/logout',
+]);
 
 interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   /** Corpo JSON — serializado automaticamente. */
@@ -147,7 +154,7 @@ export async function apiFetch<T>(path: string, options: ApiRequestOptions = {})
 
   try {
     let response = await send();
-    if (response.status === 401 && !skipRefresh && !path.startsWith('/auth/refresh')) {
+    if (response.status === 401 && !skipRefresh && !NO_REFRESH_PATHS.has(path.split('?')[0]!)) {
       const refreshed = await refreshSession();
       if (refreshed) response = await send();
     }

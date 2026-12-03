@@ -89,8 +89,14 @@ export const handlers = [
 
   http.post('*/api/v1/auth/refresh', () => HttpResponse.json({ data: { user: demoUser } })),
   http.post('*/api/v1/auth/google', async ({ request }) => {
-    const body = await request.json();
+    const body = (await request.json()) as { idToken?: unknown };
     logRequest(request, body);
+    if (typeof body?.idToken !== 'string' || body.idToken.trim().length === 0) {
+      return HttpResponse.json(
+        { error: { code: 'VALIDATION_ERROR', message: 'idToken é obrigatório.' } },
+        { status: 400 },
+      );
+    }
     return HttpResponse.json({ data: { user: demoUser } });
   }),
   http.post('*/api/v1/auth/dev', async ({ request }) => {
@@ -99,7 +105,7 @@ export const handlers = [
     return HttpResponse.json({ data: { user: demoUser } });
   }),
   http.post('*/api/v1/auth/logout', () => HttpResponse.json({ message: 'Sessão encerrada.' })),
-  http.get('*/api/v1/me', () => HttpResponse.json({ data: { user: demoUser } })),
+  http.get('*/api/v1/me', () => HttpResponse.json({ data: demoUser })),
   http.get('*/api/v1/me/contributions', () =>
     HttpResponse.json({ data: [], meta: { page: 1, limit: 20, total: 0, hasMore: false } }),
   ),

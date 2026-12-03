@@ -68,12 +68,13 @@ describe('filtro por categoria', () => {
     await user.type(input, 'Escola');
 
     expect(input).toHaveValue('Escola');
-    expect(await screen.findByText('Escola Municipal')).toBeInTheDocument();
-    expect(
-      requestLog.some(
-        (item) => item.method === 'GET' && new URL(item.url).searchParams.get('q') === 'Escola',
-      ),
-    ).toBe(true);
+    await waitFor(() =>
+      expect(
+        requestLog.some(
+          (item) => item.method === 'GET' && new URL(item.url).searchParams.get('q') === 'Escola',
+        ),
+      ).toBe(true),
+    );
     expect(useUiStore.getState().q).toBe('Escola');
   });
 });

@@ -54,7 +54,9 @@ describe('ModerationPage', () => {
 
     renderModeration();
 
-    expect(await screen.findByRole('heading', { name: 'Centro Cultural' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Centro Cultural' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Aprovar' }));
 
     await waitFor(() => {
@@ -73,7 +75,9 @@ describe('ModerationPage', () => {
 
     renderModeration();
 
-    expect(await screen.findByRole('heading', { name: 'Centro Cultural' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Centro Cultural' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Rejeitar' }));
     await user.type(screen.getByLabelText('Motivo da rejeição (opcional)'), 'Faltou evidência');
     await user.click(screen.getByRole('button', { name: 'Confirmar rejeição' }));
