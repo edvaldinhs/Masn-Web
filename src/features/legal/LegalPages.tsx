@@ -177,29 +177,6 @@ export function AccessibilityPage() {
         </p>
       </section>
 
-      <section className="legal-section" aria-labelledby="recursos-title">
-        <h2 id="recursos-title" className="section-title">
-          Recursos implementados
-        </h2>
-        <ul className="legal-list">
-          <li>Cor nunca é o único canal de informação: símbolos e rótulos acompanham os status.</li>
-          <li>Formulários com rótulos, mensagens de erro e foco gerenciado.</li>
-          <li>Layout responsivo com alvos de toque adequados.</li>
-          <li>Textos em português e conteúdo em Libras nos critérios que descrevem os locais.</li>
-        </ul>
-      </section>
-
-      <section className="legal-section" aria-labelledby="limitacoes-title">
-        <h2 id="limitacoes-title" className="section-title">
-          Limitações conhecidas
-        </h2>
-        <ul className="legal-list">
-          <li>Os mapas usam tiles de terceiros (OpenStreetMap), que podem ter barreiras próprias.</li>
-          <li>Evidências enviadas pela comunidade não são exibidas publicamente.</li>
-          <li>Informações de acessibilidade dependem da precisão das contribuições.</li>
-        </ul>
-      </section>
-
       <section className="legal-section" aria-labelledby="acess-contato-title">
         <h2 id="acess-contato-title" className="section-title">
           Encontrou uma barreira?
