@@ -7,7 +7,6 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { gsap, motionAllowed, useGSAP } from '../lib/motion';
 import { useUiStore } from '../store/ui';
 import { Footer } from './Footer';
-import { UpdateBanner } from './UpdateBanner';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `nav-link ${isActive ? 'nav-link-active' : ''}`;
@@ -109,7 +108,6 @@ export function AppLayout() {
         Pular para o conteúdo principal
       </a>
       <Header />
-      <UpdateBanner />
       <main id="conteudo" tabIndex={-1} className="app-main">
         <Suspense
           fallback={

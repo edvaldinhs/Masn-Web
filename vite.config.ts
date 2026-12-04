@@ -1,4 +1,3 @@
-import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -6,25 +5,13 @@ import { VitePWA } from 'vite-plugin-pwa';
 const isTest = Boolean(process.env.VITEST);
 
 export default defineConfig({
-  // O módulo virtual do vite-plugin-pwa não existe no jsdom; o stub mantém os testes isolados.
-  ...(isTest
-    ? {
-        resolve: {
-          alias: {
-            'virtual:pwa-register/react': fileURLToPath(
-              new URL('./src/test/pwaRegisterStub.ts', import.meta.url),
-            ),
-          },
-        },
-      }
-    : {}),
   plugins: [
     react(),
     ...(isTest
       ? []
       : [
           VitePWA({
-            registerType: 'prompt',
+            registerType: 'autoUpdate',
             includeAssets: ['favicon.svg', 'icons/*.png', 'icons/*.svg'],
             manifest: {
               name: 'Masn — Mapa de Acessibilidade para Surdos',
