@@ -1,12 +1,21 @@
 /** Variáveis públicas do Vite. Nenhum segredo é exposto aqui. */
-const API_BASE_URL_RAW = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+export const IS_PROD = import.meta.env.PROD;
+
+/**
+ * Em dev (`npm run dev`) usa a API no Render por padrão; defina `VITE_USE_REMOTE_API=false`
+ * para usar o proxy local (`/api` → http://localhost:3001). Em build de produção continua
+ * valendo `VITE_API_BASE_URL` (relativo + rewrite da Vercel).
+ */
+const REMOTE_API_BASE_URL = 'https://masn-api.onrender.com/api/v1';
+const useRemoteApi = (import.meta.env.VITE_USE_REMOTE_API ?? 'true') !== 'false';
+const API_BASE_URL_RAW =
+  !IS_PROD && useRemoteApi ? REMOTE_API_BASE_URL : import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 function normalizeApiBaseUrl(value: string): string {
   const trimmed = value.trim().replace(/\/+$/, '');
   return trimmed || '/api/v1';
 }
 
-export const IS_PROD = import.meta.env.PROD;
 export const API_BASE_URL = normalizeApiBaseUrl(API_BASE_URL_RAW);
 export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 /** `/auth/dev` só existe fora de produção, mesmo se a variável estiver `true`. */
