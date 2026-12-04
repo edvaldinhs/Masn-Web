@@ -1,9 +1,9 @@
 import { useUiStore } from '../../store/ui';
+import { ALL_CATEGORIES_ICON, CATEGORY_ICONS } from '../../lib/icons';
 import {
   CATEGORIES,
   CATEGORY_LABELS,
   OVERALL_LABELS,
-  type Category,
   type Overall,
 } from '../../types/api';
 
@@ -13,28 +13,44 @@ export function PlacesFilters() {
   const status = useUiStore((state) => state.status);
   const setCategory = useUiStore((state) => state.setCategory);
   const setStatus = useUiStore((state) => state.setStatus);
+  const AllCategoriesIcon = ALL_CATEGORIES_ICON;
 
   return (
     <div className="places-filters">
-      <div className="filter-field">
-        <label className="sr-only" htmlFor="filter-category">
-          Filtrar por categoria
-        </label>
-        <select
-          id="filter-category"
-          aria-label="Filtrar por categoria"
-          value={category}
-          onChange={(event) => setCategory(event.target.value as Category | 'all')}
-          className="filter-select"
-        >
-          <option value="all">Todas as categorias</option>
-          {CATEGORIES.map((item) => (
-            <option key={item} value={item}>
-              {CATEGORY_LABELS[item]}
-            </option>
-          ))}
-        </select>
-      </div>
+      <fieldset className="filter-group">
+        <legend className="sr-only">Filtrar por categoria</legend>
+        <div className="filter-chips">
+          <label className="filter-chip">
+            <input
+              type="radio"
+              name="filter-category"
+              value="all"
+              className="sr-only"
+              checked={category === 'all'}
+              onChange={() => setCategory('all')}
+            />
+            <AllCategoriesIcon className="filter-chip-icon" size={16} aria-hidden="true" />
+            <span>Todas</span>
+          </label>
+          {CATEGORIES.map((item) => {
+            const Icon = CATEGORY_ICONS[item];
+            return (
+              <label key={item} className="filter-chip">
+                <input
+                  type="radio"
+                  name="filter-category"
+                  value={item}
+                  className="sr-only"
+                  checked={category === item}
+                  onChange={() => setCategory(item)}
+                />
+                <Icon className="filter-chip-icon" size={16} aria-hidden="true" />
+                <span>{CATEGORY_LABELS[item]}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
 
       <div className="filter-field">
         <label className="sr-only" htmlFor="filter-status">

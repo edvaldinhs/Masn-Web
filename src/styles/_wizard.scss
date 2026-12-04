@@ -291,7 +291,14 @@
 }
 
 .criterion-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-weight: 600;
+}
+
+.criterion-icon {
+  flex: none;
 }
 
 .criterion-help {
@@ -389,6 +396,12 @@
 
 .criterion-review-item:last-child {
   border-bottom: 0;
+}
+
+.criterion-review-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* ---------- Estados do wizard ---------- */

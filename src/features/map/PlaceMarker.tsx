@@ -1,30 +1,10 @@
-import { useMemo, type ComponentType, type SVGProps } from 'react';
+import { useMemo } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import L from 'leaflet';
 import { Marker } from 'react-leaflet';
-import {
-  IconCommerce,
-  IconEducation,
-  IconHealth,
-  IconOther,
-  IconPublic,
-  IconTourism,
-  IconTransport,
-} from '../../components/ui/Icons';
+import { CATEGORY_ICONS } from '../../lib/icons';
 import { STATUS_META, statusForSummary } from '../../lib/status';
-import type { Category, Place } from '../../types/api';
-
-type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
-
-const CATEGORY_ICONS: Record<Category, IconComponent> = {
-  saude: IconHealth,
-  educacao: IconEducation,
-  transporte: IconTransport,
-  comercio: IconCommerce,
-  turismo: IconTourism,
-  servico_publico: IconPublic,
-  outro: IconOther,
-};
+import type { Place } from '../../types/api';
 
 interface PlaceMarkerProps {
   place: Place;

@@ -1,5 +1,6 @@
 import { ErrorMessage } from '../../components/ui/Feedback';
 import { TextField } from '../../components/ui/Field';
+import { getCriteriaIcon } from '../../lib/icons';
 import { STATUS_META } from '../../lib/status';
 import { CONTRIBUTION_STATUSES } from '../../types/api';
 import { useFormContext } from 'react-hook-form';
@@ -41,9 +42,13 @@ export function StepCriteria() {
         {criteria.map((criterion, index) => {
           const info = catalog.find((item) => item.key === criterion.key);
           const label = info?.label ?? criterion.key;
+          const CriterionIcon = getCriteriaIcon(criterion.key);
           return (
             <fieldset key={criterion.key} className="criterion-card">
-              <legend className="criterion-legend">{label}</legend>
+              <legend className="criterion-legend">
+                <CriterionIcon className="criterion-icon" size={18} aria-hidden="true" />
+                <span>{label}</span>
+              </legend>
               {info?.description && <p className="criterion-help">{info.description}</p>}
               <div className="status-options">
                 {CONTRIBUTION_STATUSES.map((status) => {

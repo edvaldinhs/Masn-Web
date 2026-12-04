@@ -1,6 +1,7 @@
 import { StatusBadge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { TextAreaField } from '../../components/ui/Field';
+import { getCriteriaIcon } from '../../lib/icons';
 import { formatAddress } from '../../lib/format';
 import { CATEGORY_LABELS } from '../../types/api';
 import { useFormContext } from 'react-hook-form';
@@ -55,12 +56,20 @@ export function StepReview({ submitting }: { submitting: boolean }) {
       <div className="detail-section">
         <h3 className="detail-section-title">Critérios</h3>
         <ul className="criterion-review-list">
-          {values.criteria.map((criterion) => (
-            <li key={criterion.key} className="criterion-review-item">
-              <span>{catalog.find((item) => item.key === criterion.key)?.label ?? criterion.key}</span>
-              <StatusBadge status={criterion.status} compact />
-            </li>
-          ))}
+          {values.criteria.map((criterion) => {
+            const CriterionIcon = getCriteriaIcon(criterion.key);
+            return (
+              <li key={criterion.key} className="criterion-review-item">
+                <span className="criterion-review-label">
+                  <CriterionIcon className="criterion-icon" size={16} aria-hidden="true" />
+                  <span>
+                    {catalog.find((item) => item.key === criterion.key)?.label ?? criterion.key}
+                  </span>
+                </span>
+                <StatusBadge status={criterion.status} compact />
+              </li>
+            );
+          })}
         </ul>
       </div>
 

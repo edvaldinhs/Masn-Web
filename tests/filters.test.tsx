@@ -42,7 +42,7 @@ describe('filtro por categoria', () => {
     expect(await screen.findByText('Hospital Municipal')).toBeInTheDocument();
     expect(screen.getByText('Escola Municipal')).toBeInTheDocument();
 
-    await user.selectOptions(screen.getByLabelText('Filtrar por categoria'), 'educacao');
+    await user.click(screen.getByRole('radio', { name: 'Educação' }));
 
     expect(await screen.findByText('Escola Municipal')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText('Hospital Municipal')).not.toBeInTheDocument());

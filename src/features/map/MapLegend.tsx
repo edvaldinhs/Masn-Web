@@ -1,25 +1,7 @@
 import { useState } from 'react';
-import {
-  IconCommerce,
-  IconEducation,
-  IconHealth,
-  IconOther,
-  IconPublic,
-  IconTourism,
-  IconTransport,
-} from '../../components/ui/Icons';
+import { CATEGORY_ICONS } from '../../lib/icons';
 import { STATUS_META } from '../../lib/status';
-import { STATUSES } from '../../types/api';
-
-const CATEGORIES = [
-  { key: 'saude', label: 'Saúde', Icon: IconHealth },
-  { key: 'educacao', label: 'Educação', Icon: IconEducation },
-  { key: 'transporte', label: 'Transporte', Icon: IconTransport },
-  { key: 'comercio', label: 'Comércio', Icon: IconCommerce },
-  { key: 'turismo', label: 'Turismo', Icon: IconTourism },
-  { key: 'servico_publico', label: 'Serviço público', Icon: IconPublic },
-  { key: 'outro', label: 'Outro estabelecimento', Icon: IconOther },
-] as const;
+import { CATEGORIES, CATEGORY_LABELS, STATUSES } from '../../types/api';
 
 /** Legenda recolhível no mobile e em linha a partir de 640px. */
 export function MapLegend() {
@@ -74,12 +56,21 @@ export function MapLegend() {
         <div className="legend-group">
           <span className="legend-title">Tipos</span>
           <div className="legend-row" role="list" aria-label="Tipos de estabelecimento">
-            {CATEGORIES.map(({ key, label, Icon }) => (
-              <span key={key} className="legend-icon legend-category" role="listitem" title={label}>
-                <Icon width={18} height={18} />
-                <span className="sr-only">{label}</span>
-              </span>
-            ))}
+            {CATEGORIES.map((key) => {
+              const Icon = CATEGORY_ICONS[key];
+              const label = key === 'outro' ? 'Outro estabelecimento' : CATEGORY_LABELS[key];
+              return (
+                <span
+                  key={key}
+                  className="legend-icon legend-category"
+                  role="listitem"
+                  title={label}
+                >
+                  <Icon width={18} height={18} aria-hidden="true" />
+                  <span className="sr-only">{label}</span>
+                </span>
+              );
+            })}
           </div>
         </div>
       </div>

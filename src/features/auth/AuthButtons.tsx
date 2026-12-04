@@ -2,9 +2,22 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '../../components/ui/Button';
 import { ErrorMessage } from '../../components/ui/Feedback';
+import { apiErrorMessage, isApiError } from '../../lib/apiClient';
 import { DEV_AUTH_ENABLED } from '../../lib/env';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { useAuth } from './useAuth';
+
+function demoErrorMessage(error: unknown): string {
+  if (isApiError(error)) {
+    if (error.status === 403) return 'O modo demo foi desativado no servidor.';
+    if (error.status === 401) return 'Segredo do modo demo inválido.';
+    if (error.status === 429) return 'Muitas tentativas. Tente novamente em instantes.';
+  }
+  return apiErrorMessage(
+    error,
+    'Não foi possível entrar no modo demo. Verifique sua conexão e tente novamente.',
+  );
+}
 
 /** Botões de login usados no wizard e na página de conta. */
 export function AuthButtons() {
@@ -17,8 +30,8 @@ export function AuthButtons() {
     setError('');
     try {
       await signInWithDemo();
-    } catch {
-      setError('Não foi possível entrar no modo demo. Verifique se a API está rodando.');
+    } catch (caught) {
+      setError(demoErrorMessage(caught));
     } finally {
       setLoading(false);
     }
@@ -35,7 +48,7 @@ export function AuthButtons() {
           <Button fullWidth onClick={() => void handleDemo()} disabled={loading}>
             {loading ? 'Entrando…' : 'Entrar como demo'}
           </Button>
-          <p className="auth-hint">Modo demo disponível apenas fora de produção.</p>
+          <p className="auth-hint">Conta de demonstração compartilhada para explorar o Masn.</p>
         </>
       )}
       {error && <ErrorMessage>{error}</ErrorMessage>}
